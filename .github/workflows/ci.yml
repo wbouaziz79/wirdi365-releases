@@ -1,0 +1,387 @@
+name: CI
+
+# Builds the PRIVATE code (wbouaziz79/wirdi365) here, because Actions minutes are unlimited in a
+# public repository and limited (2 000 a month, shared) in a private one.
+#
+# Safety rules (this repository and its logs are public):
+#   - only people with write access can start it (workflow_dispatch, repository_dispatch); no push
+#     or pull_request trigger, so a fork can never run it or reach its secrets;
+#   - the private code is fetched with WIRDI_CODE_TOKEN in the steps that need it, never cached and
+#     never uploaded; logs show passed / failed lines only, the details go to the private repo
+#     (branch ci-reports, screenshots to ci-screens); only the signed APK, latest.json and the
+#     testers pages are published here, as before.
+#
+# Start it: Actions > CI > Run workflow, or POST /repos/wbouaziz79/wirdi365-releases/dispatches
+# with {"event_type": "build", "client_payload": {"ref": "main", "android": true, "smoke": true}}.
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Branch (or full commit) of wirdi365
+        default: main
+        required: true
+      android:
+        description: Android build, lint and unit tests
+        type: boolean
+        default: true
+      smoke:
+        description: Emulator smoke test (screenshots in wirdi365, branch ci-screens)
+        type: boolean
+        default: false
+      publish:
+        description: Publish the beta (main only)
+        type: boolean
+        default: false
+      prereqs:
+        description: Check the backend secrets (Neon, Render, Google)
+        type: boolean
+        default: false
+  repository_dispatch:
+    types: [build]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ inputs.ref || github.event.client_payload.ref || 'main' }}
+  cancel-in-progress: false
+
+env:
+  BASH_ENV: ${{ github.workspace }}/self/.github/ci/lib.sh
+
+defaults:
+  run:
+    shell: bash
+    working-directory: code
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      ref: ${{ steps.plan.outputs.ref }}
+      sha: ${{ steps.plan.outputs.sha }}
+      android: ${{ steps.plan.outputs.android }}
+      smoke: ${{ steps.plan.outputs.smoke }}
+      publish: ${{ steps.plan.outputs.publish }}
+      prereqs: ${{ steps.plan.outputs.prereqs }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: self, sparse-checkout: .github/ci, persist-credentials: false }
+      - id: plan
+        working-directory: .
+        env:
+          WIRDI_CODE_TOKEN: ${{ secrets.WIRDI_CODE_TOKEN }}
+          IN_REF: ${{ inputs.ref || github.event.client_payload.ref || 'main' }}
+          IN_ANDROID: ${{ github.event_name == 'workflow_dispatch' && inputs.android || github.event.client_payload.android == true }}
+          IN_SMOKE: ${{ github.event_name == 'workflow_dispatch' && inputs.smoke || github.event.client_payload.smoke == true }}
+          IN_PUBLISH: ${{ github.event_name == 'workflow_dispatch' && inputs.publish || github.event.client_payload.publish == true }}
+          IN_PREREQS: ${{ github.event_name == 'workflow_dispatch' && inputs.prereqs || github.event.client_payload.prereqs == true }}
+        run: |
+          [[ "$IN_REF" =~ ^[A-Za-z0-9._/-]{1,100}$ ]] || { echo "::error::Invalid ref"; exit 1; }
+          if [[ "$IN_REF" =~ ^[0-9a-f]{40}$ ]]; then SHA=$IN_REF
+          else SHA=$(cgit ls-remote "https://github.com/$CODE_REPO.git" "refs/heads/$IN_REF" | cut -f1); fi
+          [ -n "$SHA" ] || { echo "::error::Branch $IN_REF not found in the code repository (or WIRDI_CODE_TOKEN cannot read it)"; exit 1; }
+          PUBLISH=false
+          if [ "$IN_PUBLISH" = true ]; then
+            if [ "$IN_REF" = main ]; then PUBLISH=true; else echo "::warning::Only main is published: building without publishing"; fi
+          fi
+          ANDROID=$IN_ANDROID; [ "$PUBLISH" = true ] && ANDROID=true
+          { echo "ref=$IN_REF"; echo "sha=$SHA"; echo "android=$ANDROID"; echo "smoke=$IN_SMOKE"
+            echo "publish=$PUBLISH"; echo "prereqs=$IN_PREREQS"; } >> "$GITHUB_OUTPUT"
+          { echo "### Wirdi365 CI: $IN_REF @ ${SHA:0:7}"; echo
+            echo "Android: $ANDROID, smoke: $IN_SMOKE, publish: $PUBLISH, backend check: $IN_PREREQS"; } >> "$GITHUB_STEP_SUMMARY"
+
+  # Pure Kotlin rules (shared/*, server) and the reproducible athkar asset.
+  rules:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env: { REF: "${{ needs.plan.outputs.ref }}", SHA: "${{ needs.plan.outputs.sha }}" }
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: self, sparse-checkout: .github/ci, persist-credentials: false }
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 21 }
+      - name: Fetch the code
+        working-directory: .
+        env: { WIRDI_CODE_TOKEN: "${{ secrets.WIRDI_CODE_TOKEN }}" }
+        run: mkdir code && cd code && checkout_code "$SHA"
+      - name: JVM rules
+        run: |
+          echo "| Check | Result |" >> "$GITHUB_STEP_SUMMARY"; echo "|---|---|" >> "$GITHUB_STEP_SUMMARY"
+          quiet "JVM rules" ./gradlew test -Pwirdi.jvmOnly=true --stacktrace
+      - name: Athkar asset is reproducible
+        run: |
+          check_athkar() {
+            raw() { python3 -c "import json,sys;c=json.load(open('tools/content/athkar.json'));c=c[sys.argv[1]]['source'] if sys.argv[1] else c['source'];print(c['repository'].replace('github.com','raw.githubusercontent.com')+'/'+c['commit']+'/'+c['file'])" "$1"; }
+            mkdir -p /tmp/athkar-src
+            curl -fsSL --retry 3 "$(raw '')" -o /tmp/athkar-src/ar.json
+            curl -fsSL --retry 3 "$(raw afterPrayer)" -o /tmp/athkar-src/hisn.json
+            python3 -I tools/content/build_athkar.py tools/content/athkar.json /tmp/athkar-src/ar.json /tmp/athkar-src/hisn.json \
+              feature/worship/src/main/assets/athkar/athkar.json \
+              feature/worship/src/main/kotlin/com/wirdi365/feature/worship/AthkarContent.kt \
+              qalun-madinah-v10=core/content/src/main/assets/content/qalun.db
+            git diff --exit-code -- feature/worship/src/main/assets/athkar feature/worship/src/main/kotlin/com/wirdi365/feature/worship/AthkarContent.kt
+          }
+          quiet "Athkar asset is reproducible" check_athkar
+      - name: Store the report (private)
+        if: always()
+        env: { WIRDI_CODE_TOKEN: "${{ secrets.WIRDI_CODE_TOKEN }}" }
+        run: keep_build_reports; push_report rules
+
+  android:
+    needs: [plan, rules]
+    if: needs.plan.outputs.android == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env: { REF: "${{ needs.plan.outputs.ref }}", SHA: "${{ needs.plan.outputs.sha }}" }
+    permissions:
+      contents: write # publishing to this repository (main only)
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: self, sparse-checkout: .github/ci, persist-credentials: false }
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 21 }
+      - name: Fetch the code
+        working-directory: .
+        env: { WIRDI_CODE_TOKEN: "${{ secrets.WIRDI_CODE_TOKEN }}" }
+        run: mkdir code && cd code && checkout_code "$SHA"
+
+      - name: Lint and unit tests
+        run: |
+          echo "| Check | Result |" >> "$GITHUB_STEP_SUMMARY"; echo "|---|---|" >> "$GITHUB_STEP_SUMMARY"
+          quiet "Lint and unit tests" ./gradlew :app:mobile:lintRelease testDebugUnitTest --continue
+
+      # A new or changed Room schema must be committed (core/data/schemas).
+      - name: Database schema is committed
+        run: |
+          schema() { git add -N core/data/schemas 2>/dev/null || true; git diff --exit-code -- core/data/schemas; }
+          quiet "Database schema is committed" schema
+
+      - name: Signing key
+        id: key
+        env:
+          KEYSTORE_B64: ${{ secrets.WIRDI_KEYSTORE_B64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.WIRDI_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_B64" ] || [ -z "$KEYSTORE_PASSWORD" ]; then
+            echo "::warning::No signing key in this repository's secrets: debug APK only, nothing published"
+            echo "signed=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          echo "$KEYSTORE_B64" | tr -d '\r\n ' | base64 -d > release.jks
+          keytool -list -keystore release.jks -storepass "$KEYSTORE_PASSWORD" -alias wirdi365 > /dev/null 2>&1 \
+            || { echo "::error::The keystore cannot be opened with WIRDI_KEYSTORE_PASSWORD, or has no alias 'wirdi365'"; exit 1; }
+          echo "signed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Build
+        env:
+          WIRDI_KEYSTORE_PASSWORD: ${{ secrets.WIRDI_KEYSTORE_PASSWORD }}
+          SIGNED: ${{ steps.key.outputs.signed }}
+        run: |
+          build() {
+            if [ "$SIGNED" = true ]; then
+              ./gradlew :app:mobile:assembleRelease :app:mobile:bundleRelease --stacktrace &&
+                cp app/mobile/build/outputs/apk/release/mobile-release.apk Wirdi365.apk &&
+                cp app/mobile/build/outputs/bundle/release/mobile-release.aab Wirdi365.aab
+            else
+              ./gradlew :app:mobile:assembleDebug --stacktrace &&
+                cp app/mobile/build/outputs/apk/debug/mobile-debug.apk Wirdi365-debug.apk
+            fi
+          }
+          quiet "Build $([ "$SIGNED" = true ] && echo 'signed release APK and bundle' || echo 'debug APK')" build
+
+      # The privacy policy lists what the app may do: the APK must match .github/scripts/allowed-permissions.txt.
+      - name: Declared permissions
+        run: |
+          permissions() {
+            APK=$(ls Wirdi365.apk Wirdi365-debug.apk 2>/dev/null | head -1)
+            AAPT2=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)aapt2
+            "$AAPT2" dump permissions "$APK" | sed -n "s/^uses-permission: name='\(.*\)'.*/\1/p" | sort -u > /tmp/declared.txt
+            grep -v '^#' .github/scripts/allowed-permissions.txt | sed '/^$/d' | sort -u > /tmp/allowed.txt
+            echo "Declared:"; cat /tmp/declared.txt
+            [ -s /tmp/declared.txt ] || { echo "Could not read the APK permissions"; return 1; }
+            EXTRA=$(comm -23 /tmp/declared.txt /tmp/allowed.txt)
+            [ -z "$EXTRA" ] || { echo "Not allowed: $EXTRA"; return 1; }
+          }
+          quiet "Declared permissions" permissions
+
+      - name: Remove the key from the runner
+        if: always()
+        run: rm -f release.jks
+
+      - name: Store the report (private)
+        if: always()
+        env: { WIRDI_CODE_TOKEN: "${{ secrets.WIRDI_CODE_TOKEN }}" }
+        run: keep_build_reports; push_report android
+
+      # ---- main only: publication (the same steps as the former private workflow) ----
+
+      # Play bundle: a private draft release of the code repository, newest only.
+      - name: Keep the Play bundle (private draft release)
+        if: needs.plan.outputs.publish == 'true' && steps.key.outputs.signed == 'true'
+        env: { GH_TOKEN: "${{ secrets.WIRDI_CODE_TOKEN }}" }
+        run: |
+          NAME=$(sed -n 's/.*versionName *= *"\([^"]*\)".*/\1/p' app/mobile/build.gradle.kts | head -1)
+          TAG="play-bundle-v$NAME"
+          for old in $(gh release list -R "$CODE_REPO" --limit 100 --json tagName,isDraft -q '.[]|select(.isDraft and (.tagName|startswith("play-bundle-")))|.tagName'); do
+            gh release delete "$old" -R "$CODE_REPO" --yes >/dev/null || true
+          done
+          gh release create "$TAG" Wirdi365.aab -R "$CODE_REPO" --draft --target "$SHA" \
+            --title "Play bundle $NAME (${SHA::7})" \
+            --notes "Bundle signé avec la clé d'envoi, à téléverser dans la Play Console. Brouillon privé : jamais publié." >/dev/null
+          echo "Play bundle $NAME kept as a private draft release"
+
+      # Testers page: docs/testers/*.html of the code become the pages of this repository.
+      - name: Publish the testers page
+        if: needs.plan.outputs.publish == 'true'
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          REPO=$GITHUB_REPOSITORY
+          put() { # $1 = path in this repository, $2 = local file
+            SHA_F=$(gh api "repos/$REPO/contents/$1" -q .sha 2>/dev/null || true)
+            if [ -n "$SHA_F" ] && [ "$(gh api "repos/$REPO/contents/$1" -q .content | tr -d '\n' | base64 -d | sha256sum)" = "$(sha256sum < "$2")" ]; then echo "$1 unchanged"; return; fi
+            gh api -X PUT "repos/$REPO/contents/$1" -f message="Testers page from ${SHA::7}" -f content="$(base64 -w0 "$2")" ${SHA_F:+-f sha="$SHA_F"} >/dev/null
+            echo "$1 published"
+          }
+          printf '# Wirdi365 releases\n\nPublic download channel of the Wirdi365 Android app (APK + manifests only, no source code).\nTesters page: https://wbouaziz79.github.io/wirdi365-releases/\n' > /tmp/README.md
+          touch /tmp/nojekyll
+          put README.md /tmp/README.md
+          put index.html docs/testers/index.html
+          for f in docs/testers/*.html; do [ "$(basename "$f")" = index.html ] || put "$(basename "$f")" "$f"; done
+          put .nojekyll /tmp/nojekyll
+
+      # Every signed build of main is a beta (pre-release); « Promote to stable » makes it the latest release.
+      - name: Publish the beta
+        if: needs.plan.outputs.publish == 'true' && steps.key.outputs.signed == 'true'
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          REPO=$GITHUB_REPOSITORY
+          GRADLE=app/mobile/build.gradle.kts
+          NAME=$(sed -n 's/.*versionName *= *"\([^"]*\)".*/\1/p' $GRADLE | head -1)
+          CODE=$(sed -n 's/.*versionCode *= *\([0-9]*\).*/\1/p' $GRADLE | head -1)
+          STABLE_CODE=$(curl -fsSL "https://github.com/$REPO/releases/latest/download/latest.json" 2>/dev/null | python3 -c "import json,sys; print(json.load(sys.stdin)['versionCode'])" 2>/dev/null || echo 0)
+          if [ "$CODE" -le "$STABLE_CODE" ] && ! gh release view "v$NAME" -R $REPO >/dev/null 2>&1; then
+            echo "::error::versionCode $CODE is not above the stable build ($STABLE_CODE): bump versionCode"; exit 1
+          fi
+          python3 .github/scripts/release_manifest.py Wirdi365.apk latest.json $GRADLE Wirdi365.apk
+          cp latest.json beta.json
+          retry() { for i in 1 2 3 4 5; do "$@" && return 0; echo "::warning::attempt $i failed"; sleep $((i * 20)); done; return 1; }
+          if gh release view beta -R $REPO >/dev/null 2>&1; then KIND="--prerelease --latest=false"; else KIND="--latest"; fi
+          if gh release view "v$NAME" -R $REPO >/dev/null 2>&1; then
+            retry gh release upload "v$NAME" Wirdi365.apk latest.json --clobber -R $REPO
+          else
+            retry gh release create "v$NAME" Wirdi365.apk latest.json -R $REPO --title "Wirdi365 $NAME" $KIND \
+              --notes "Wirdi365 $NAME (${SHA::7}). Beta build; stable after the Promote workflow."
+          fi
+          if ! gh release view beta -R $REPO >/dev/null 2>&1; then
+            gh release create beta -R $REPO --title "Beta channel" --prerelease --latest=false --notes "Pointer to the newest beta build (beta.json). Do not delete."
+          fi
+          retry gh release upload beta beta.json Wirdi365.apk --clobber -R $REPO
+          check() { curl -fsSL "https://github.com/$REPO/releases/download/$1" | grep -q "\"versionName\": \"$NAME\""; }
+          for f in beta/beta.json "v$NAME/latest.json"; do
+            retry check "$f" || { echo "::error::$f does not announce $NAME"; exit 1; }
+          done
+          echo "Wirdi365 $NAME published as a beta"
+
+      # Keep only the 2 newest versions (plus the current stable).
+      - name: Purge old versions
+        if: needs.plan.outputs.publish == 'true' && steps.key.outputs.signed == 'true'
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: python3 .github/scripts/purge_releases.py "$GITHUB_REPOSITORY" 2
+
+      - name: Tag the source (private)
+        if: needs.plan.outputs.publish == 'true' && steps.key.outputs.signed == 'true'
+        env: { WIRDI_CODE_TOKEN: "${{ secrets.WIRDI_CODE_TOKEN }}" }
+        run: |
+          NAME=$(sed -n 's/.*versionName *= *"\([^"]*\)".*/\1/p' app/mobile/build.gradle.kts | head -1)
+          cgit push -q -f origin "$SHA:refs/tags/v$NAME" && echo "Source tagged v$NAME"
+
+  # Installs a debug build on an emulator and walks through the app (tools/smoke/smoke.py).
+  smoke:
+    needs: [plan, rules]
+    if: needs.plan.outputs.smoke == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env: { REF: "${{ needs.plan.outputs.ref }}", SHA: "${{ needs.plan.outputs.sha }}" }
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: self, sparse-checkout: .github/ci, persist-credentials: false }
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 21 }
+      - name: Fetch the code
+        working-directory: .
+        env: { WIRDI_CODE_TOKEN: "${{ secrets.WIRDI_CODE_TOKEN }}" }
+        run: mkdir code && cd code && checkout_code "$SHA"
+      - name: Build the debug APK
+        run: quiet "Build the debug APK" ./gradlew :app:mobile:assembleDebug
+      - name: Free disk space for the emulator image
+        working-directory: .
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android/sdk/ndk /opt/ghc /usr/local/share/boost /opt/hostedtoolcache/CodeQL
+      - name: Enable KVM
+        working-directory: .
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules > /dev/null
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Run on the emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          cores: 4
+          disk-size: 3000M
+          disable-animations: true
+          working-directory: code
+          script: bash -c 'source "$BASH_ENV"; adb install -r app/mobile/build/outputs/apk/debug/mobile-debug.apk > /dev/null && quiet "Smoke test" python3 tools/smoke/smoke.py "$REPORT/screens"'
+      - name: Store the report and screenshots (private)
+        if: always()
+        env: { WIRDI_CODE_TOKEN: "${{ secrets.WIRDI_CODE_TOKEN }}" }
+        run: push_report smoke
+
+  # 0.10 (ADR 0014): proves the backend secrets are present and work, without printing them.
+  prereqs:
+    needs: plan
+    if: needs.plan.outputs.prereqs == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run: { working-directory: . }
+    steps:
+      - name: Secrets are present
+        env:
+          DATABASE_URL: ${{ secrets.WIRDI_DATABASE_URL }}
+          DATABASE_URL_DIRECT: ${{ secrets.WIRDI_DATABASE_URL_DIRECT }}
+          RENDER_API_KEY: ${{ secrets.WIRDI_RENDER_API_KEY }}
+          GOOGLE_WEB_CLIENT_ID: ${{ secrets.WIRDI_GOOGLE_WEB_CLIENT_ID }}
+        run: |
+          missing=0
+          for name in DATABASE_URL DATABASE_URL_DIRECT RENDER_API_KEY GOOGLE_WEB_CLIENT_ID; do
+            if [ -z "${!name}" ]; then echo "::error::WIRDI_$name is missing"; missing=1; else echo "WIRDI_$name: present"; fi
+          done
+          case "$GOOGLE_WEB_CLIENT_ID" in *.apps.googleusercontent.com) echo "Google Web client id: well formed";; *) echo "::error::WIRDI_GOOGLE_WEB_CLIENT_ID does not look like a Web client id"; missing=1;; esac
+          exit $missing
+      - name: Neon answers on both addresses
+        env:
+          DATABASE_URL: ${{ secrets.WIRDI_DATABASE_URL }}
+          DATABASE_URL_DIRECT: ${{ secrets.WIRDI_DATABASE_URL_DIRECT }}
+        run: |
+          command -v psql > /dev/null || sudo apt-get install -y -qq postgresql-client > /dev/null
+          for name in DATABASE_URL DATABASE_URL_DIRECT; do
+            v=$(psql "${!name}" -tAc "show server_version" 2>/dev/null) \
+              && echo "$name: reachable (PostgreSQL ${v%% *})" || { echo "::error::$name: cannot connect"; exit 1; }
+          done
+          case "$DATABASE_URL" in *-pooler.*) echo "DATABASE_URL: pooled endpoint";; *) echo "::warning::DATABASE_URL is not the pooled endpoint";; esac
+          case "$DATABASE_URL_DIRECT" in *-pooler.*) echo "::warning::DATABASE_URL_DIRECT points to the pooler";; *) echo "DATABASE_URL_DIRECT: direct endpoint";; esac
+      - name: Render accepts the API key
+        env:
+          RENDER_API_KEY: ${{ secrets.WIRDI_RENDER_API_KEY }}
+        run: |
+          code=$(curl -s -o /tmp/owners.json -w '%{http_code}' -H "Authorization: Bearer $RENDER_API_KEY" -H 'Accept: application/json' 'https://api.render.com/v1/owners?limit=5')
+          [ "$code" = 200 ] || { echo "::error::Render answered $code"; exit 1; }
+          echo "Render: key accepted, $(jq length /tmp/owners.json) workspace(s)"
+          code=$(curl -s -o /tmp/services.json -w '%{http_code}' -H "Authorization: Bearer $RENDER_API_KEY" -H 'Accept: application/json' 'https://api.render.com/v1/services?limit=20')
+          [ "$code" = 200 ] || { echo "::error::Render services answered $code"; exit 1; }
+          echo "Render: $(jq length /tmp/services.json) service(s) so far"
