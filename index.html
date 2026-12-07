@@ -27,6 +27,9 @@
   .qr svg { display:block; width:100%; height:auto; }
   .btn { display:inline-block; margin-top:14px; background:var(--gold); color:var(--night); font-weight:800; padding:12px 24px; border-radius:999px; text-decoration:none; }
   .url { font-family:ui-monospace, Menlo, Consolas, monospace; font-size:13px; background:#0A141A; border:1px solid var(--line); border-radius:8px; padding:2px 7px; word-break:break-all; direction:ltr; unicode-bidi:isolate; }
+  .code { display:flex; flex-wrap:wrap; align-items:center; gap:6px 14px; margin-top:16px; padding-top:14px; border-top:1px solid var(--line); }
+  .code b { font-size:28px; letter-spacing:2px; color:var(--gold); direction:ltr; unicode-bidi:isolate; font-variant-numeric:tabular-nums; }
+  .beta { color:var(--gold); }
   h2 { font-size:22px; margin:36px 0 14px; }
   h3 { margin:2px 0 4px; font-size:18px; }
   p { margin:0 0 6px; }
@@ -59,6 +62,12 @@
       <p class="muted" data-t="dlHow">Le plus simple : scannez le QR code avec l'appareil photo du téléphone, puis ouvrez le fichier téléchargé. Ou touchez le bouton depuis le téléphone.</p>
       <a class="btn" href="https://github.com/wbouaziz79/wirdi365-releases/releases/latest/download/Wirdi365.apk" data-t="dlBtn">Télécharger Wirdi365</a>
       <p class="muted" style="margin-top:12px"><span data-t="orUrl">Adresse directe :</span> <span class="url">github.com/wbouaziz79/wirdi365-releases/releases/latest</span></p>
+      <div class="code">
+        <span class="muted" data-t="dlCode">Avec l'application Downloader, entrez le code</span>
+        <b>6708624</b>
+        <span class="muted"><span data-t="orShort">ou l'adresse</span> <span class="url">aftv.news/6708624</span></span>
+      </div>
+      <p class="muted" style="margin-top:12px" data-t="betaLine">Testeurs avancés : la toute dernière version beta, avant validation, est ici : <a class="beta" href="https://github.com/wbouaziz79/wirdi365-releases/releases/download/beta/Wirdi365.apk">Wirdi365 beta</a>.</p>
     </div>
   </section>
 
@@ -95,6 +104,8 @@
       dlTitle: "Install on your phone",
       dlHow: "Easiest: scan the QR code with your phone camera, then open the downloaded file. Or tap the button from your phone.",
       dlBtn: "Download Wirdi365", orUrl: "Direct address:",
+      dlCode: "With the Downloader app, enter the code", orShort: "or the address",
+      betaLine: "Advanced testers: the very latest beta, before validation, is here: <a class=\"beta\" href=\"https://github.com/wbouaziz79/wirdi365-releases/releases/download/beta/Wirdi365.apk\">Wirdi365 beta</a>.",
       stepsTitle: "Install in 3 steps",
       s1t: "Download the file", s1: "Scan the QR code or tap “Download”. The file <b>Wirdi365.apk</b> lands in your downloads.",
       s2t: "Allow the install", s2: "Android asks you to allow your browser to install apps: accept. If Play Protect shows a warning, choose <b>Install anyway</b>.",
@@ -114,6 +125,8 @@
       dlTitle: "التثبيت على هاتفك",
       dlHow: "الأسهل: امسح رمز QR بكاميرا الهاتف ثم افتح الملف الذي تم تنزيله. أو اضغط على الزر من الهاتف.",
       dlBtn: "تنزيل Wirdi365", orUrl: "العنوان المباشر:",
+      dlCode: "في تطبيق Downloader، أدخل الرمز", orShort: "أو العنوان",
+      betaLine: "للمختبرين المتقدمين: أحدث نسخة تجريبية قبل اعتمادها موجودة هنا: <a class=\"beta\" href=\"https://github.com/wbouaziz79/wirdi365-releases/releases/download/beta/Wirdi365.apk\">Wirdi365 beta</a>.",
       stepsTitle: "التثبيت في 3 خطوات",
       s1t: "نزّل الملف", s1: "امسح رمز QR أو اضغط «تنزيل». يصل الملف <b>Wirdi365.apk</b> إلى التنزيلات.",
       s2t: "اسمح بالتثبيت", s2: "يطلب أندرويد السماح للمتصفح بتثبيت التطبيقات: وافق. إذا ظهر تحذير Play Protect، اختر <b>التثبيت على أي حال</b>.",
