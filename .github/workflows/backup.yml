@@ -1,0 +1,45 @@
+name: Back up the group database
+
+# Weekly pg_dump of the group server's database (Neon), kept in the PRIVATE code repository
+# (branch db-backups, the 8 newest only). Nothing of it is ever written to this public repository
+# or its logs.
+on:
+  schedule:
+    - cron: "17 3 * * 1" # Mondays 03:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: self, sparse-checkout: .github/ci, persist-credentials: false }
+      - name: Dump and store
+        env:
+          DATABASE_URL: ${{ secrets.WIRDI_DATABASE_URL_DIRECT }}
+          WIRDI_CODE_TOKEN: ${{ secrets.WIRDI_CODE_TOKEN }}
+        run: |
+          source self/.github/ci/lib.sh
+          [ -n "$DATABASE_URL" ] || { echo "::warning::WIRDI_DATABASE_URL_DIRECT missing: nothing to back up"; exit 0; }
+          # pg_dump must be at least the server's major version.
+          MAJOR=$(psql "$DATABASE_URL" -tAc "show server_version_num" 2>/dev/null | cut -c1-2) || { echo "::error::Cannot reach the database"; exit 1; }
+          if ! command -v "/usr/lib/postgresql/$MAJOR/bin/pg_dump" > /dev/null; then
+            sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y > /dev/null 2>&1
+            sudo apt-get install -y -qq "postgresql-client-$MAJOR" > /dev/null 2>&1
+          fi
+          FILE="wirdi365-$(date -u +%Y-%m-%d).sql.gz"
+          "/usr/lib/postgresql/$MAJOR/bin/pg_dump" "$DATABASE_URL" --no-owner --no-privileges 2>/dev/null | gzip -9 > "$RUNNER_TEMP/$FILE"
+          [ "$(gzip -dc "$RUNNER_TEMP/$FILE" | head -c 100 | wc -c)" -gt 0 ] || { echo "::error::Empty dump"; exit 1; }
+          mkdir "$RUNNER_TEMP/b" && cd "$RUNNER_TEMP/b" && git init -q . && git remote add origin "https://github.com/$CODE_REPO.git"
+          if cgit fetch -q --depth=1 origin db-backups 2>/dev/null; then git checkout -q FETCH_HEAD -- . 2>/dev/null || true; fi
+          cp "$RUNNER_TEMP/$FILE" .
+          ls -1 wirdi365-*.sql.gz | sort -r | tail -n +9 | xargs -r rm -f
+          # One commit holding the 8 newest dumps (old dumps leave the history too).
+          git checkout -q --orphan backups && git add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "Database backups"
+          cgit push -q -f origin HEAD:refs/heads/db-backups
+          echo "Backup stored in the private repository ($(ls -1 wirdi365-*.sql.gz | wc -l) kept)"

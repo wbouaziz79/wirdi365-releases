@@ -36,6 +36,10 @@ on:
         description: Check the backend secrets (Neon, Render, Google)
         type: boolean
         default: false
+      deploy:
+        description: Deploy the group server of this ref to Render
+        type: boolean
+        default: false
   repository_dispatch:
     types: [build]
 
@@ -65,6 +69,7 @@ jobs:
       smoke: ${{ steps.plan.outputs.smoke }}
       publish: ${{ steps.plan.outputs.publish }}
       prereqs: ${{ steps.plan.outputs.prereqs }}
+      deploy: ${{ steps.plan.outputs.deploy }}
     steps:
       - uses: actions/checkout@v4
         with: { path: self, sparse-checkout: .github/ci, persist-credentials: false }
@@ -77,6 +82,7 @@ jobs:
           IN_SMOKE: ${{ github.event_name == 'workflow_dispatch' && inputs.smoke || github.event.client_payload.smoke == true }}
           IN_PUBLISH: ${{ github.event_name == 'workflow_dispatch' && inputs.publish || github.event.client_payload.publish == true }}
           IN_PREREQS: ${{ github.event_name == 'workflow_dispatch' && inputs.prereqs || github.event.client_payload.prereqs == true }}
+          IN_DEPLOY: ${{ github.event_name == 'workflow_dispatch' && inputs.deploy || github.event.client_payload.deploy == true }}
         run: |
           [[ "$IN_REF" =~ ^[A-Za-z0-9._/-]{1,100}$ ]] || { echo "::error::Invalid ref"; exit 1; }
           if [[ "$IN_REF" =~ ^[0-9a-f]{40}$ ]]; then SHA=$IN_REF
@@ -88,16 +94,25 @@ jobs:
           fi
           ANDROID=$IN_ANDROID; [ "$PUBLISH" = true ] && ANDROID=true
           { echo "ref=$IN_REF"; echo "sha=$SHA"; echo "android=$ANDROID"; echo "smoke=$IN_SMOKE"
-            echo "publish=$PUBLISH"; echo "prereqs=$IN_PREREQS"; } >> "$GITHUB_OUTPUT"
+            echo "publish=$PUBLISH"; echo "prereqs=$IN_PREREQS"; echo "deploy=$IN_DEPLOY"; } >> "$GITHUB_OUTPUT"
           { echo "### Wirdi365 CI: $IN_REF @ ${SHA:0:7}"; echo
-            echo "Android: $ANDROID, smoke: $IN_SMOKE, publish: $PUBLISH, backend check: $IN_PREREQS"; } >> "$GITHUB_STEP_SUMMARY"
+            echo "Android: $ANDROID, smoke: $IN_SMOKE, publish: $PUBLISH, backend check: $IN_PREREQS, server deploy: $IN_DEPLOY"; } >> "$GITHUB_STEP_SUMMARY"
 
-  # Pure Kotlin rules (shared/*, server) and the reproducible athkar asset.
+  # Pure Kotlin rules (shared/*), the group server against a real PostgreSQL, the athkar asset.
   rules:
     needs: plan
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    env: { REF: "${{ needs.plan.outputs.ref }}", SHA: "${{ needs.plan.outputs.sha }}" }
+    env:
+      REF: ${{ needs.plan.outputs.ref }}
+      SHA: ${{ needs.plan.outputs.sha }}
+      WIRDI_TEST_DATABASE_URL: postgresql://postgres:ci@localhost:5432/postgres
+    services:
+      postgres:
+        image: postgres:16
+        env: { POSTGRES_PASSWORD: ci }
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
     steps:
       - uses: actions/checkout@v4
         with: { path: self, sparse-checkout: .github/ci, persist-credentials: false }
@@ -110,7 +125,7 @@ jobs:
       - name: JVM rules
         run: |
           echo "| Check | Result |" >> "$GITHUB_STEP_SUMMARY"; echo "|---|---|" >> "$GITHUB_STEP_SUMMARY"
-          quiet "JVM rules" ./gradlew test -Pwirdi.jvmOnly=true --stacktrace
+          quiet "JVM rules and group server (PostgreSQL)" ./gradlew test -Pwirdi.jvmOnly=true --stacktrace
       - name: Athkar asset is reproducible
         run: |
           check_athkar() {
@@ -385,3 +400,75 @@ jobs:
           code=$(curl -s -o /tmp/services.json -w '%{http_code}' -H "Authorization: Bearer $RENDER_API_KEY" -H 'Accept: application/json' 'https://api.render.com/v1/services?limit=20')
           [ "$code" = 200 ] || { echo "::error::Render services answered $code"; exit 1; }
           echo "Render: $(jq length /tmp/services.json) service(s) so far"
+
+  # The group server (ADR 0014) on Render: built by Render from the private repository
+  # (server/Dockerfile), configured from this repository's secrets. Creates the service once.
+  deploy:
+    needs: [plan, rules]
+    if: needs.plan.outputs.deploy == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run: { working-directory: . }
+    env:
+      RENDER_API_KEY: ${{ secrets.WIRDI_RENDER_API_KEY }}
+      REF: ${{ needs.plan.outputs.ref }}
+      SHA: ${{ needs.plan.outputs.sha }}
+    steps:
+      - name: Create or update the Render service
+        id: service
+        env:
+          DATABASE_URL: ${{ secrets.WIRDI_DATABASE_URL }}
+          DATABASE_URL_DIRECT: ${{ secrets.WIRDI_DATABASE_URL_DIRECT }}
+          GOOGLE_WEB_CLIENT_ID: ${{ secrets.WIRDI_GOOGLE_WEB_CLIENT_ID }}
+        run: |
+          NAME=wirdi365-groups
+          api() { # method path [json]
+            local out code
+            out=$(mktemp)
+            code=$(curl -s -o "$out" -w '%{http_code}' -X "$1" "https://api.render.com/v1$2" \
+              -H "Authorization: Bearer $RENDER_API_KEY" -H 'Accept: application/json' -H 'Content-Type: application/json' ${3:+--data "$3"})
+            if [ "${code:0:1}" != 2 ]; then echo "::error::Render $1 $2 answered $code: $(jq -r '.message // empty' "$out" 2>/dev/null)"; return 1; fi
+            cat "$out"
+          }
+          ENV=$(jq -n --arg db "$DATABASE_URL" --arg direct "$DATABASE_URL_DIRECT" --arg google "$GOOGLE_WEB_CLIENT_ID" \
+            '[{key:"DATABASE_URL",value:$db},{key:"DATABASE_URL_DIRECT",value:$direct},{key:"GOOGLE_WEB_CLIENT_ID",value:$google}]')
+          ID=$(api GET "/services?name=$NAME&limit=1" | jq -r '.[0].service.id // empty')
+          if [ -z "$ID" ]; then
+            OWNER=$(api GET '/owners?limit=1' | jq -r '.[0].owner.id')
+            BODY=$(jq -n --arg owner "$OWNER" --arg name "$NAME" --arg branch "$REF" --argjson env "$ENV" '{
+              type: "web_service", name: $name, ownerId: $owner, autoDeploy: "no",
+              repo: "https://github.com/wbouaziz79/wirdi365", branch: $branch, envVars: $env,
+              serviceDetails: { runtime: "docker", plan: "free", region: "frankfurt", healthCheckPath: "/health",
+                envSpecificDetails: { dockerContext: ".", dockerfilePath: "./server/Dockerfile" } } }')
+            ID=$(api POST /services "$BODY" | jq -r '.service.id // .id') || {
+              echo "::error::If Render cannot read wirdi365: Render > Account settings > GitHub > give access to wbouaziz79/wirdi365"; exit 1; }
+            echo "Service created"
+          else
+            api PATCH "/services/$ID" "$(jq -n --arg branch "$REF" '{branch: $branch}')" > /dev/null
+            api PUT "/services/$ID/env-vars" "$ENV" > /dev/null
+            echo "Service updated"
+          fi
+          URL=$(api GET "/services/$ID" | jq -r '.serviceDetails.url')
+          echo "id=$ID" >> "$GITHUB_OUTPUT"; echo "url=$URL" >> "$GITHUB_OUTPUT"
+
+      - name: Deploy and wait until live
+        env:
+          ID: ${{ steps.service.outputs.id }}
+          URL: ${{ steps.service.outputs.url }}
+        run: |
+          auth=(-H "Authorization: Bearer $RENDER_API_KEY" -H 'Accept: application/json' -H 'Content-Type: application/json')
+          DEPLOY=$(curl -sf -X POST "https://api.render.com/v1/services/$ID/deploys" "${auth[@]}" --data "{\"commitId\": \"$SHA\"}" | jq -r .id)
+          [ -n "$DEPLOY" ] && [ "$DEPLOY" != null ] || { echo "::error::Render refused the deploy"; exit 1; }
+          for i in $(seq 1 100); do
+            STATUS=$(curl -sf "https://api.render.com/v1/services/$ID/deploys/$DEPLOY" "${auth[@]}" | jq -r .status)
+            case "$STATUS" in
+              live) break ;;
+              build_failed|update_failed|canceled|deactivated|pre_deploy_failed) echo "::error::Render deploy $STATUS (Render dashboard > wirdi365-groups > Events)"; exit 1 ;;
+            esac
+            sleep 15
+          done
+          [ "$STATUS" = live ] || { echo "::error::Render deploy still $STATUS after 25 minutes"; exit 1; }
+          curl -sf --retry 8 --retry-delay 10 --retry-all-errors "$URL/health" | grep -qx ok || { echo "::error::$URL/health does not answer"; exit 1; }
+          echo "Group server live: $URL (deletion page: $URL/delete-account)"
+          echo "Group server: $URL" >> "$GITHUB_STEP_SUMMARY"
