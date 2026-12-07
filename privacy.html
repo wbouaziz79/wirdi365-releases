@@ -50,16 +50,19 @@
   </nav>
   <h1 class="brand">Wirdi<b>365</b></h1>
   <p class="lead" data-t="title2">Politique de confidentialité</p>
-  <p class="muted" data-t="updated">Mise à jour : 6 décembre 2026. S'applique à l'application Android Wirdi365 (com.wirdi365.app).</p>
+  <p class="muted" data-t="updated">Mise à jour : 7 décembre 2026. S'applique à l'application Android Wirdi365 (com.wirdi365.app).</p>
 
   <h2 data-t="h1">En bref</h2>
   <div class="card"><ul data-t="short"><li>Aucun compte, aucune publicité, aucun outil de mesure d'audience ni de traçage.</li><li>L'application ne demande pas l'accès à Internet : elle ne peut rien envoyer.</li><li>Vos réglages restent sur votre téléphone. Nous n'y avons pas accès.</li></ul></div>
 
   <h2 data-t="h2">Ce qui est enregistré sur votre téléphone</h2>
-  <p data-t="p2">La langue, la riwaya choisie, votre ville (nom, coordonnées arrondies à environ 100 m et fuseau horaire), la méthode de calcul des prières et vos ajustements, et le thème d'affichage. Ces données servent uniquement à afficher les horaires de prière et l'application dans vos préférences.</p>
+  <p data-t="p2">La langue, la riwaya choisie, votre ville (nom, coordonnées arrondies à environ 100 m et fuseau horaire), la méthode de calcul des prières et vos ajustements, le thème d'affichage, vos Khatmas (pages confirmées et calendrier) et vos choix d'alertes. Ces données servent uniquement à faire fonctionner l'application selon vos préférences.</p>
 
   <h2 data-t="h3">Votre position</h2>
   <p data-t="p3">Si vous touchez « Utiliser ma position », l'application demande l'autorisation de localisation approximative. La position est lue une fois, sur le téléphone, pour trouver la ville la plus proche dans une liste intégrée à l'application. Elle n'est ni envoyée ni partagée. Vous pouvez refuser et choisir votre ville dans la liste.</p>
+
+  <h2 data-t="h3n">Notifications et alarmes</h2>
+  <p data-t="p3n">Pour les alertes de prière et le rappel du wird, l'application demande l'autorisation d'envoyer des notifications. Elle peut aussi utiliser les alarmes exactes, si vous les autorisez dans les réglages du téléphone, pour que l'alerte arrive à la minute près, et elle reprogramme ses alarmes au redémarrage du téléphone. Tout est calculé sur le téléphone ; rien n'est envoyé. Vous pouvez refuser : l'application fonctionne sans alertes.</p>
 
   <h2 data-t="h4">Sauvegarde Android</h2>
   <p data-t="p4">Si la sauvegarde Android est activée sur votre téléphone, vos réglages peuvent être inclus dans la sauvegarde de votre compte Google, chiffrée par Android. Cette sauvegarde est gérée par Google et par vous ; nous n'y avons pas accès.</p>
@@ -80,13 +83,15 @@
   var T = {
     en: {
       title2: "Privacy policy",
-      updated: "Updated 6 December 2026. Applies to the Wirdi365 Android app (com.wirdi365.app).",
+      updated: "Updated 7 December 2026. Applies to the Wirdi365 Android app (com.wirdi365.app).",
       h1: "In short",
       short: "<li>No account, no ads, no analytics or tracking tools.</li><li>The app does not request Internet access: it cannot send anything.</li><li>Your settings stay on your phone. We have no access to them.</li>",
       h2: "What is stored on your phone",
-      p2: "Your language, chosen riwaya, your city (name, coordinates rounded to about 100 m, and time zone), the prayer calculation method and your adjustments, and the display theme. They are used only to show prayer times and the app the way you chose.",
+      p2: "Your language, chosen riwaya, your city (name, coordinates rounded to about 100 m, and time zone), the prayer calculation method and your adjustments, the display theme, your Khatmas (confirmed pages and schedule) and your alert choices. They are used only to run the app the way you chose.",
       h3: "Your location",
       p3: "If you tap “Use my location”, the app asks for approximate location permission. The position is read once, on the phone, to find the nearest city in a list built into the app. It is never sent or shared. You can refuse and pick your city from the list.",
+      h3n: "Notifications and alarms",
+      p3n: "For prayer alerts and the wird reminder, the app asks for permission to send notifications. It can also use exact alarms, if you allow them in the phone settings, so that an alert comes on the minute, and it sets its alarms again when the phone restarts. Everything is computed on the phone; nothing is sent. You can refuse: the app works without alerts.",
       h4: "Android backup",
       p4: "If Android backup is on, your settings may be included in your Google account backup, encrypted by Android. That backup is managed by Google and by you; we have no access to it.",
       h5: "Sharing with third parties",
@@ -100,13 +105,15 @@
     },
     ar: {
       title2: "سياسة الخصوصية",
-      updated: "آخر تحديث: 6 ديسمبر 2026. تنطبق على تطبيق Wirdi365 لأندرويد (com.wirdi365.app).",
+      updated: "آخر تحديث: 7 ديسمبر 2026. تنطبق على تطبيق Wirdi365 لأندرويد (com.wirdi365.app).",
       h1: "باختصار",
       short: "<li>لا حساب ولا إعلانات ولا أدوات قياس أو تتبّع.</li><li>لا يطلب التطبيق الوصول إلى الإنترنت، فلا يمكنه إرسال أي شيء.</li><li>تبقى إعداداتك على هاتفك، ولا نطّلع عليها.</li>",
       h2: "ما يُحفظ على هاتفك",
-      p2: "اللغة، والرواية المختارة، ومدينتك (الاسم والإحداثيات مقرّبة إلى نحو 100 متر والمنطقة الزمنية)، وطريقة حساب مواقيت الصلاة وتعديلاتك، ومظهر العرض. تُستخدم فقط لعرض مواقيت الصلاة والتطبيق كما اخترت.",
+      p2: "اللغة، والرواية المختارة، ومدينتك (الاسم والإحداثيات مقرّبة إلى نحو 100 متر والمنطقة الزمنية)، وطريقة حساب مواقيت الصلاة وتعديلاتك، ومظهر العرض، وختماتك (الصفحات المؤكدة والجدول) واختياراتك للتنبيهات. تُستخدم فقط لتشغيل التطبيق كما اخترت.",
       h3: "موقعك",
       p3: "إذا ضغطت «استخدام موقعي» يطلب التطبيق إذن الموقع التقريبي. يُقرأ الموقع مرة واحدة على الهاتف لإيجاد أقرب مدينة في قائمة مدمجة في التطبيق، ولا يُرسَل ولا يُشارَك. يمكنك الرفض واختيار مدينتك من القائمة.",
+      h3n: "الإشعارات والمنبهات",
+      p3n: "لتنبيهات الصلاة وتذكير الورد، يطلب التطبيق إذن إرسال الإشعارات. ويمكنه أيضًا استخدام المنبهات الدقيقة، إن سمحت بها في إعدادات الهاتف، ليصل التنبيه في دقيقته، ويعيد ضبط منبهاته عند إعادة تشغيل الهاتف. كل شيء يُحسب على الهاتف ولا يُرسَل شيء. يمكنك الرفض: يعمل التطبيق دون تنبيهات.",
       h4: "النسخ الاحتياطي في أندرويد",
       p4: "إذا كان النسخ الاحتياطي مفعّلًا على هاتفك، فقد تُضمَّن إعداداتك في نسخة حسابك على Google، مشفّرة من أندرويد. تديرها Google وأنت، ولا نطّلع عليها.",
       h5: "المشاركة مع جهات أخرى",
