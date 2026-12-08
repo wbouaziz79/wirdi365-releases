@@ -7,7 +7,7 @@ name: CI
 #   - only people with write access can start it (workflow_dispatch, repository_dispatch); no push
 #     or pull_request trigger, so a fork can never run it or reach its secrets;
 #   - the private code is fetched with WIRDI_CODE_TOKEN in the steps that need it, never cached and
-#     never uploaded; logs show passed / failed lines only, the details go to the private repo
+#     never uploaded (the only cache holds public third-party jars: ~/.gradle/caches/modules-2); logs show passed / failed lines only, the details go to the private repo
 #     (branch ci-reports, screenshots to ci-screens); only the signed APK, latest.json and the
 #     testers pages are published here, as before.
 #
@@ -122,6 +122,17 @@ jobs:
         working-directory: .
         env: { WIRDI_CODE_TOKEN: "${{ secrets.WIRDI_CODE_TOKEN }}" }
         run: mkdir code && cd code && checkout_code "$SHA"
+      # Third-party dependencies only (public jars and POMs): never the build outputs of our code.
+      # Saves Maven Central from a full download at every job (it answered 429 without it).
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper
+          key: gradle-deps-${{ github.job }}-${{ hashFiles('code/gradle/libs.versions.toml', 'code/gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: |
+            gradle-deps-${{ github.job }}-
+            gradle-deps-
       - name: JVM rules
         run: |
           echo "| Check | Result |" >> "$GITHUB_STEP_SUMMARY"; echo "|---|---|" >> "$GITHUB_STEP_SUMMARY"
@@ -162,6 +173,17 @@ jobs:
         working-directory: .
         env: { WIRDI_CODE_TOKEN: "${{ secrets.WIRDI_CODE_TOKEN }}" }
         run: mkdir code && cd code && checkout_code "$SHA"
+      # Third-party dependencies only (public jars and POMs): never the build outputs of our code.
+      # Saves Maven Central from a full download at every job (it answered 429 without it).
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper
+          key: gradle-deps-${{ github.job }}-${{ hashFiles('code/gradle/libs.versions.toml', 'code/gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: |
+            gradle-deps-${{ github.job }}-
+            gradle-deps-
 
       - name: Lint and unit tests
         run: |
@@ -328,6 +350,17 @@ jobs:
         working-directory: .
         env: { WIRDI_CODE_TOKEN: "${{ secrets.WIRDI_CODE_TOKEN }}" }
         run: mkdir code && cd code && checkout_code "$SHA"
+      # Third-party dependencies only (public jars and POMs): never the build outputs of our code.
+      # Saves Maven Central from a full download at every job (it answered 429 without it).
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper
+          key: gradle-deps-${{ github.job }}-${{ hashFiles('code/gradle/libs.versions.toml', 'code/gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: |
+            gradle-deps-${{ github.job }}-
+            gradle-deps-
       - name: Build the debug APK
         run: quiet "Build the debug APK" ./gradlew :app:mobile:assembleDebug
       - name: Free disk space for the emulator image
