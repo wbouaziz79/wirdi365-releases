@@ -461,7 +461,7 @@ jobs:
             out=$(mktemp)
             code=$(curl -s -o "$out" -w '%{http_code}' -X "$1" "https://api.render.com/v1$2" \
               -H "Authorization: Bearer $RENDER_API_KEY" -H 'Accept: application/json' -H 'Content-Type: application/json' ${3:+--data "$3"})
-            if [ "${code:0:1}" != 2 ]; then echo "::error::Render $1 $2 answered $code: $(jq -r '.message // empty' "$out" 2>/dev/null)"; return 1; fi
+            if [ "${code:0:1}" != 2 ]; then echo "::error::Render $1 $2 answered $code: $(jq -r '.message // empty' "$out" 2>/dev/null)" >&2; return 1; fi
             cat "$out"
           }
           ENV=$(jq -n --arg db "$DATABASE_URL" --arg direct "$DATABASE_URL_DIRECT" --arg google "$GOOGLE_WEB_CLIENT_ID" \
