@@ -511,7 +511,15 @@ jobs:
           URL: ${{ steps.service.outputs.url }}
         run: |
           auth=(-H "Authorization: Bearer $RENDER_API_KEY" -H 'Accept: application/json' -H 'Content-Type: application/json')
-          DEPLOY=$(curl -sf -X POST "https://api.render.com/v1/services/$ID/deploys" "${auth[@]}" --data "{\"commitId\": \"$SHA\"}" | jq -r .id)
+          # A new service starts its first deploy by itself, and Render refuses a second one while it runs:
+          # then follow the running deploy instead of starting another.
+          code=$(curl -s -o /tmp/deploy.json -w '%{http_code}' -X POST "https://api.render.com/v1/services/$ID/deploys" "${auth[@]}" --data "{\"commitId\": \"$SHA\"}")
+          if [ "${code:0:1}" = 2 ]; then
+            DEPLOY=$(jq -r .id /tmp/deploy.json)
+          else
+            echo "Render answered $code to a new deploy: $(jq -r '.message // empty' /tmp/deploy.json 2>/dev/null); following the latest one"
+            DEPLOY=$(curl -sf "https://api.render.com/v1/services/$ID/deploys?limit=1" "${auth[@]}" | jq -r '.[0].deploy.id // empty')
+          fi
           [ -n "$DEPLOY" ] && [ "$DEPLOY" != null ] || { echo "::error::Render refused the deploy"; exit 1; }
           for i in $(seq 1 100); do
             STATUS=$(curl -sf "https://api.render.com/v1/services/$ID/deploys/$DEPLOY" "${auth[@]}" | jq -r .status)
