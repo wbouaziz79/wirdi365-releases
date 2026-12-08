@@ -53,7 +53,7 @@
   <p class="muted" data-t="updated">Mise à jour : 7 décembre 2026. S'applique à l'application Android Wirdi365 (com.wirdi365.app).</p>
 
   <h2 data-t="h1">En bref</h2>
-  <div class="card"><ul data-t="short"><li>Aucun compte, aucune publicité, aucun outil de mesure d'audience ni de traçage.</li><li>L'application ne demande pas l'accès à Internet : elle ne peut rien envoyer.</li><li>Vos réglages restent sur votre téléphone. Nous n'y avons pas accès.</li></ul></div>
+  <div class="card"><ul data-t="short"><li>Aucune publicité, aucun outil de mesure d'audience ni de traçage. Aucun compte, sauf si vous rejoignez une Khatma de groupe.</li><li>Internet ne sert qu'à écouter des récitations du Coran et aux Khatmas de groupe, quand vous le demandez.</li><li>Vos réglages restent sur votre téléphone. Nous n'y avons pas accès.</li></ul></div>
 
   <h2 data-t="h2">Ce qui est enregistré sur votre téléphone</h2>
   <p data-t="p2">La langue, la riwaya choisie, votre ville (nom, coordonnées arrondies à environ 100 m et fuseau horaire), la méthode de calcul des prières et vos ajustements, le thème d'affichage, vos Khatmas (pages confirmées et calendrier) et vos choix d'alertes. Ces données servent uniquement à faire fonctionner l'application selon vos préférences.</p>
@@ -64,14 +64,20 @@
   <h2 data-t="h3n">Notifications et alarmes</h2>
   <p data-t="p3n">Pour les alertes de prière et le rappel du wird, l'application demande l'autorisation d'envoyer des notifications. Elle peut aussi utiliser les alarmes exactes, si vous les autorisez dans les réglages du téléphone, pour que l'alerte arrive à la minute près, et elle reprogramme ses alarmes au redémarrage du téléphone. Tout est calculé sur le téléphone ; rien n'est envoyé. Vous pouvez refuser : l'application fonctionne sans alertes.</p>
 
+  <h2 data-t="h3a">Écoute du Coran</h2>
+  <p data-t="p3a">Si vous choisissez un récitateur et lancez l'écoute, l'application télécharge la liste des récitateurs et les fichiers audio depuis mp3quran.net, ou les lit depuis le téléphone si vous les avez téléchargés. Ces demandes ne contiennent que la sourate et le récitateur voulus, sans identifiant ni donnée personnelle ; comme pour tout site, mp3quran.net voit l'adresse IP de la connexion. La lecture continue écran éteint grâce à une notification de lecture, que vous pouvez arrêter à tout moment. Sans réseau, le reste de l'application fonctionne normalement.</p>
+
+  <h2 data-t="h3g">Khatmas de groupe</h2>
+  <p data-t="p3g">Ce service est facultatif. Quand vous créez ou rejoignez un groupe, l'application crée un compte anonyme sur notre serveur : une clé aléatoire gardée sur votre téléphone, sans e-mail ni numéro. Le serveur conserve le nom du groupe, le prénom ou pseudonyme que vous choisissez d'y afficher, et les juz que vous avez pris ou lus, avec leur date. Si vous liez votre compte Google pour le retrouver sur un autre téléphone, seul l'identifiant Google du compte est conservé, ni nom, ni e-mail, ni photo. Les membres d'un groupe voient le nom affiché de chacun et l'avancement du groupe. Un compte inutilisé pendant un an est effacé automatiquement.</p>
+
   <h2 data-t="h4">Sauvegarde Android</h2>
   <p data-t="p4">Si la sauvegarde Android est activée sur votre téléphone, vos réglages peuvent être inclus dans la sauvegarde de votre compte Google, chiffrée par Android. Cette sauvegarde est gérée par Google et par vous ; nous n'y avons pas accès.</p>
 
   <h2 data-t="h5">Partage avec des tiers</h2>
-  <p data-t="p5">Aucun. Aucune donnée n'est vendue, partagée ni transmise. Les rapports de plantage d'Android ne sont envoyés à Google que si vous l'avez accepté dans les réglages de votre téléphone.</p>
+  <p data-t="p5">Aucune donnée personnelle n'est vendue ni partagée. Le serveur des Khatmas de groupe est hébergé par Render et sa base de données par Neon, tous deux à Francfort (Union européenne), qui ne les utilisent que pour ce service. Les rapports de plantage d'Android ne sont envoyés à Google que si vous l'avez accepté dans les réglages de votre téléphone.</p>
 
   <h2 data-t="h6">Supprimer vos données</h2>
-  <p data-t="p6">Dans l'application : Réglages › Effacer mes données. Désinstaller l'application supprime aussi toutes ses données. Comme rien n'est conservé ailleurs, il n'y a rien d'autre à demander.</p>
+  <p data-t="p6">Dans l'application : Réglages › Effacer mes données. Désinstaller l'application supprime aussi toutes ses données. Si vous avez utilisé les Khatmas de groupe : Réglages › Khatmas de groupe › Supprimer mon compte de groupe, ou la page <a href="https://wirdi365-groups.onrender.com/delete-account">https://wirdi365-groups.onrender.com/delete-account</a>. Les juz déjà lus restent comptés dans le groupe, sans votre nom.</p>
 
   <h2 data-t="h7">Évolutions</h2>
   <p data-t="p7">Si une version future propose une fonction en ligne (par exemple les Khatma de groupe), cette politique sera mise à jour avant sa sortie et la fonction restera facultative.</p>
@@ -85,19 +91,23 @@
       title2: "Privacy policy",
       updated: "Updated 7 December 2026. Applies to the Wirdi365 Android app (com.wirdi365.app).",
       h1: "In short",
-      short: "<li>No account, no ads, no analytics or tracking tools.</li><li>The app does not request Internet access: it cannot send anything.</li><li>Your settings stay on your phone. We have no access to them.</li>",
+      short: "<li>No ads, no analytics or tracking tools. No account, unless you join a group Khatma.</li><li>The Internet is used only to listen to Quran recitations and for group Khatmas, when you ask for it.</li><li>Your settings stay on your phone. We have no access to them.</li>",
       h2: "What is stored on your phone",
       p2: "Your language, chosen riwaya, your city (name, coordinates rounded to about 100 m, and time zone), the prayer calculation method and your adjustments, the display theme, your Khatmas (confirmed pages and schedule) and your alert choices. They are used only to run the app the way you chose.",
       h3: "Your location",
       p3: "If you tap “Use my location”, the app asks for approximate location permission. The position is read once, on the phone, to find the nearest city in a list built into the app. It is never sent or shared. You can refuse and pick your city from the list.",
       h3n: "Notifications and alarms",
       p3n: "For prayer alerts and the wird reminder, the app asks for permission to send notifications. It can also use exact alarms, if you allow them in the phone settings, so that an alert comes on the minute, and it sets its alarms again when the phone restarts. Everything is computed on the phone; nothing is sent. You can refuse: the app works without alerts.",
+      h3a: "Listening to the Quran",
+      p3a: "If you choose a reciter and start listening, the app downloads the list of reciters and the audio files from mp3quran.net, or plays them from the phone if you downloaded them. These requests only contain the sura and the reciter wanted, with no identifier or personal data; as with any website, mp3quran.net sees the connection's IP address. Playback goes on with the screen off thanks to a playback notification, which you can stop at any time. Without a network, the rest of the app works as usual.",
       h4: "Android backup",
       p4: "If Android backup is on, your settings may be included in your Google account backup, encrypted by Android. That backup is managed by Google and by you; we have no access to it.",
+      h3g: "Group Khatmas",
+      p3g: "This service is optional. When you create or join a group, the app creates an anonymous account on our server: a random key kept on your phone, with no email or phone number. The server keeps the group's name, the first name or nickname you choose to show in it, and the juz you took or read, with their date. If you link your Google account to find it again on another phone, only the account's Google identifier is kept: no name, email or photo. Members of a group see each other's shown name and the group's progress. An account unused for a year is erased automatically.",
       h5: "Sharing with third parties",
-      p5: "None. No data is sold, shared or transmitted. Android crash reports reach Google only if you allowed it in your phone settings.",
+      p5: "No personal data is sold or shared. The group Khatma server is hosted by Render and its database by Neon, both in Frankfurt (European Union), who use them only for this service. Android crash reports reach Google only if you allowed it in your phone settings.",
       h6: "Deleting your data",
-      p6: "In the app: Settings › Erase my data. Uninstalling the app also deletes all its data. As nothing is kept anywhere else, there is nothing else to request.",
+      p6: "In the app: Settings › Erase my data. Uninstalling the app also deletes all its data. If you used group Khatmas: Settings › Group Khatmas › Delete my group account, or the page <a href=\"https://wirdi365-groups.onrender.com/delete-account\">https://wirdi365-groups.onrender.com/delete-account</a>. Juz already read stay counted in the group, without your name.",
       h7: "Changes",
       p7: "If a future version offers an online feature (for example group Khatmas), this policy will be updated before it ships and the feature will stay optional.",
       footer: "Wirdi365 · developed by Wassim Bouaziz",
@@ -107,19 +117,23 @@
       title2: "سياسة الخصوصية",
       updated: "آخر تحديث: 7 ديسمبر 2026. تنطبق على تطبيق Wirdi365 لأندرويد (com.wirdi365.app).",
       h1: "باختصار",
-      short: "<li>لا حساب ولا إعلانات ولا أدوات قياس أو تتبّع.</li><li>لا يطلب التطبيق الوصول إلى الإنترنت، فلا يمكنه إرسال أي شيء.</li><li>تبقى إعداداتك على هاتفك، ولا نطّلع عليها.</li>",
+      short: "<li>لا إعلانات ولا أدوات قياس أو تتبّع. ولا حساب، إلا إذا انضممت إلى ختمة جماعية.</li><li>لا يُستعمل الإنترنت إلا للاستماع إلى تلاوات القرآن وللختمات الجماعية، عند طلبك.</li><li>تبقى إعداداتك على هاتفك، ولا نطّلع عليها.</li>",
       h2: "ما يُحفظ على هاتفك",
       p2: "اللغة، والرواية المختارة، ومدينتك (الاسم والإحداثيات مقرّبة إلى نحو 100 متر والمنطقة الزمنية)، وطريقة حساب مواقيت الصلاة وتعديلاتك، ومظهر العرض، وختماتك (الصفحات المؤكدة والجدول) واختياراتك للتنبيهات. تُستخدم فقط لتشغيل التطبيق كما اخترت.",
       h3: "موقعك",
       p3: "إذا ضغطت «استخدام موقعي» يطلب التطبيق إذن الموقع التقريبي. يُقرأ الموقع مرة واحدة على الهاتف لإيجاد أقرب مدينة في قائمة مدمجة في التطبيق، ولا يُرسَل ولا يُشارَك. يمكنك الرفض واختيار مدينتك من القائمة.",
       h3n: "الإشعارات والمنبهات",
       p3n: "لتنبيهات الصلاة وتذكير الورد، يطلب التطبيق إذن إرسال الإشعارات. ويمكنه أيضًا استخدام المنبهات الدقيقة، إن سمحت بها في إعدادات الهاتف، ليصل التنبيه في دقيقته، ويعيد ضبط منبهاته عند إعادة تشغيل الهاتف. كل شيء يُحسب على الهاتف ولا يُرسَل شيء. يمكنك الرفض: يعمل التطبيق دون تنبيهات.",
+      h3a: "الاستماع إلى القرآن",
+      p3a: "إذا اخترت قارئًا وبدأت الاستماع، ينزّل التطبيق قائمة القرّاء والملفات الصوتية من mp3quran.net، أو يشغّلها من الهاتف إن كنت قد نزّلتها. لا تحتوي هذه الطلبات إلا على السورة والقارئ المطلوبين، دون أي معرّف أو بيانات شخصية؛ وكما هو الحال مع أي موقع، يرى mp3quran.net عنوان IP للاتصال. يستمر التشغيل والشاشة مطفأة بفضل إشعار التشغيل، ويمكنك إيقافه في أي وقت. ودون شبكة، يعمل باقي التطبيق كالمعتاد.",
       h4: "النسخ الاحتياطي في أندرويد",
       p4: "إذا كان النسخ الاحتياطي مفعّلًا على هاتفك، فقد تُضمَّن إعداداتك في نسخة حسابك على Google، مشفّرة من أندرويد. تديرها Google وأنت، ولا نطّلع عليها.",
+      h3g: "الختمات الجماعية",
+      p3g: "هذه الخدمة اختيارية. عندما تنشئ مجموعة أو تنضم إليها، ينشئ التطبيق حسابًا مجهول الهوية على خادمنا: مفتاحًا عشوائيًا يُحفظ على هاتفك، دون بريد إلكتروني ولا رقم هاتف. يحتفظ الخادم باسم المجموعة، والاسم أو اللقب الذي تختار إظهاره فيها، والأجزاء التي أخذتها أو قرأتها مع تاريخها. وإذا ربطت حسابك في Google لتسترجعه على هاتف آخر، فلا يُحفظ إلا معرّف حساب Google، دون اسم ولا بريد ولا صورة. يرى أعضاء المجموعة الاسم الظاهر لكل عضو وتقدّم المجموعة. ويُمحى تلقائيًا كل حساب لم يُستعمل منذ سنة.",
       h5: "المشاركة مع جهات أخرى",
-      p5: "لا شيء. لا تُباع أي بيانات ولا تُشارَك ولا تُرسَل. لا تصل تقارير الأعطال في أندرويد إلى Google إلا إذا وافقت على ذلك في إعدادات هاتفك.",
+      p5: "لا تُباع أي بيانات شخصية ولا تُشارَك. يستضيف Render خادم الختمات الجماعية وتستضيف Neon قاعدة بياناته، وكلاهما في فرانكفورت (الاتحاد الأوروبي)، ولا يستعملانهما إلا لهذه الخدمة. لا تصل تقارير الأعطال في أندرويد إلى Google إلا إذا وافقت على ذلك في إعدادات هاتفك.",
       h6: "حذف بياناتك",
-      p6: "داخل التطبيق: الإعدادات › مسح بياناتي. كما أن إلغاء تثبيت التطبيق يحذف جميع بياناته. ولأن لا شيء يُحفظ في مكان آخر، فلا حاجة إلى أي طلب إضافي.",
+      p6: "داخل التطبيق: الإعدادات › مسح بياناتي. كما أن إلغاء تثبيت التطبيق يحذف جميع بياناته. وإذا استعملت الختمات الجماعية: الإعدادات › الختمات الجماعية › حذف حساب المجموعات، أو الصفحة <a href=\"https://wirdi365-groups.onrender.com/delete-account\">https://wirdi365-groups.onrender.com/delete-account</a>. وتبقى الأجزاء المقروءة محسوبة في المجموعة دون اسمك.",
       h7: "التغييرات",
       p7: "إذا قدّم إصدار لاحق ميزة عبر الإنترنت (مثل الختمات الجماعية)، فستُحدَّث هذه السياسة قبل صدوره، وتبقى الميزة اختيارية.",
       footer: "Wirdi365 · تطوير وسيم بوعزيز",
