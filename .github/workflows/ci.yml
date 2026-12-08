@@ -546,7 +546,7 @@ jobs:
           auth=(-H "Authorization: Bearer $RENDER_API_KEY" -H 'Accept: application/json')
           mkdir -p "$REPORT"
           OWNER=$(curl -sf "https://api.render.com/v1/services/$ID" "${auth[@]}" | jq -r .ownerId)
-          curl -s "https://api.render.com/v1/services/$ID/events?limit=20" "${auth[@]}" > "$REPORT/render-events.json" || true
+          curl -s "https://api.render.com/v1/services/$ID/events?limit=20" "${auth[@]}" | jq "del(.. | .user?)" > "$REPORT/render-events.json" || true
           curl -s "https://api.render.com/v1/logs?ownerId=$OWNER&resource=$ID&limit=300&direction=backward" "${auth[@]}" \
             | jq -r '.logs[]? | "\(.timestamp) \(.message)"' | sort > "$REPORT/render.log" || true
           echo "Render logs: $(wc -l < "$REPORT/render.log") line(s), stored in the private report"
