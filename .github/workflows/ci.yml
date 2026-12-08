@@ -186,6 +186,8 @@ jobs:
             gradle-deps-
 
       - name: Lint and unit tests
+        env:
+          WIRDI_GOOGLE_WEB_CLIENT_ID: ${{ secrets.WIRDI_GOOGLE_WEB_CLIENT_ID }}
         run: |
           echo "| Check | Result |" >> "$GITHUB_STEP_SUMMARY"; echo "|---|---|" >> "$GITHUB_STEP_SUMMARY"
           quiet "Lint and unit tests" ./gradlew :app:mobile:lintRelease testDebugUnitTest --continue
@@ -214,6 +216,7 @@ jobs:
       - name: Build
         env:
           WIRDI_KEYSTORE_PASSWORD: ${{ secrets.WIRDI_KEYSTORE_PASSWORD }}
+          WIRDI_GOOGLE_WEB_CLIENT_ID: ${{ secrets.WIRDI_GOOGLE_WEB_CLIENT_ID }}
           SIGNED: ${{ steps.key.outputs.signed }}
         run: |
           build() {
