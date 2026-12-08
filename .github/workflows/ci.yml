@@ -477,8 +477,11 @@ jobs:
               repo: "https://github.com/wbouaziz79/wirdi365", branch: $branch, envVars: $env,
               serviceDetails: { runtime: "docker", plan: "free", region: "frankfurt", healthCheckPath: "/health",
                 envSpecificDetails: { dockerContext: ".", dockerfilePath: "./server/Dockerfile" } } }')
-            ID=$(api POST /services "$BODY" | jq -r '.service.id // .id') || {
-              echo "::error::If Render cannot read wirdi365: Render > Account settings > GitHub > give access to wbouaziz79/wirdi365"; exit 1; }
+            if ! RESP=$(api POST /services "$BODY"); then
+              echo "::error::If Render cannot read the code: github.com/settings/installations > Render > Configure > add wbouaziz79/wirdi365"
+              exit 1
+            fi
+            ID=$(jq -r '.service.id // .id' <<< "$RESP")
             echo "Service created"
           else
             api PATCH "/services/$ID" "$(jq -n --arg branch "$REF" '{branch: $branch}')" > /dev/null
