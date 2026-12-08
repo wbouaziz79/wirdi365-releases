@@ -465,6 +465,8 @@ jobs:
       REF: ${{ needs.plan.outputs.ref }}
       SHA: ${{ needs.plan.outputs.sha }}
     steps:
+      - uses: actions/checkout@v4
+        with: { path: self, sparse-checkout: .github/ci, persist-credentials: false }
       - name: Create or update the Render service
         id: service
         env:
@@ -533,3 +535,19 @@ jobs:
           curl -sf --retry 8 --retry-delay 10 --retry-all-errors "$URL/health" | grep -qx ok || { echo "::error::$URL/health does not answer"; exit 1; }
           echo "Group server live: $URL (deletion page: $URL/delete-account)"
           echo "Group server: $URL" >> "$GITHUB_STEP_SUMMARY"
+
+      # Render's own events and server logs, kept in the private report only (they can name hosts).
+      - name: Store Render's logs (private)
+        if: failure() && steps.service.outputs.id != ''
+        env:
+          ID: ${{ steps.service.outputs.id }}
+          WIRDI_CODE_TOKEN: ${{ secrets.WIRDI_CODE_TOKEN }}
+        run: |
+          auth=(-H "Authorization: Bearer $RENDER_API_KEY" -H 'Accept: application/json')
+          mkdir -p "$REPORT"
+          OWNER=$(curl -sf "https://api.render.com/v1/services/$ID" "${auth[@]}" | jq -r .ownerId)
+          curl -s "https://api.render.com/v1/services/$ID/events?limit=20" "${auth[@]}" > "$REPORT/render-events.json" || true
+          curl -s "https://api.render.com/v1/logs?ownerId=$OWNER&resource=$ID&limit=300&direction=backward" "${auth[@]}" \
+            | jq -r '.logs[]? | "\(.timestamp) \(.message)"' | sort > "$REPORT/render.log" || true
+          echo "Render logs: $(wc -l < "$REPORT/render.log") line(s), stored in the private report"
+          push_report deploy
