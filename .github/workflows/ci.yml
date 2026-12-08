@@ -255,6 +255,20 @@ jobs:
         env: { WIRDI_CODE_TOKEN: "${{ secrets.WIRDI_CODE_TOKEN }}" }
         run: keep_build_reports; push_report android
 
+      # Unsigned build (no key yet, or a branch): the debug APK as a private draft release of the code
+      # repository, one per branch, so a test build can be handed over without publishing it here.
+      - name: Keep the test APK (private draft release)
+        if: steps.key.outputs.signed != 'true'
+        env: { GH_TOKEN: "${{ secrets.WIRDI_CODE_TOKEN }}" }
+        run: |
+          keep() {
+            TAG="test-apk-$(echo "$REF" | tr -c 'A-Za-z0-9.\n-' '-')"
+            gh release delete "$TAG" -R "$CODE_REPO" --yes --cleanup-tag 2>/dev/null || true
+            gh release create "$TAG" Wirdi365-debug.apk -R "$CODE_REPO" --draft --target "$SHA" \
+              --title "Test APK $REF (${SHA::7})" --notes "APK de test (debug), non publié." >/dev/null
+          }
+          quiet "Keep the test APK" keep
+
       # ---- main only: publication (the same steps as the former private workflow) ----
 
       # Play bundle: a private draft release of the code repository, newest only.
