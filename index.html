@@ -40,6 +40,20 @@
   .two { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
   ul { margin:6px 0 0; padding-inline-start:20px; }
   li { margin:4px 0; }
+  .versions { margin-top:0; }
+  .ver { display:flex; flex-direction:column; gap:4px; }
+  .tag { align-self:flex-start; font-size:13px; font-weight:800; letter-spacing:.5px; border-radius:999px; padding:3px 12px; }
+  .tag.stable { color:var(--night); background:var(--emerald); }
+  .tag.beta { color:var(--night); background:var(--gold); }
+  .vnum { font-size:34px; font-weight:800; margin:6px 0 0; direction:ltr; unicode-bidi:isolate; font-variant-numeric:tabular-nums; }
+  [dir="rtl"] .vnum { text-align:right; }
+  .vnum.wait { color:var(--mist); font-size:20px; font-weight:600; }
+  .ver .btn { align-self:flex-start; margin-top:auto; }
+  .ver .spacer { flex:1; min-height:8px; }
+  .btn.ghost { background:transparent; color:var(--gold); border:2px solid var(--gold); padding:10px 22px; }
+  .vlink { color:var(--mist); font-size:14px; margin-top:8px; }
+  .vlink a { color:var(--mist); }
+  .vbadge { direction:ltr; unicode-bidi:isolate; }
   footer { color:var(--mist); font-size:13px; margin-top:40px; border-top:1px solid var(--line); padding-top:16px; }
   @media (max-width:680px) { .hero, .two { grid-template-columns:1fr; } .qr { max-width:220px; } .brand { font-size:36px; } }
 </style>
@@ -60,22 +74,44 @@
     <div>
       <h3 data-t="dlTitle">Installer sur votre téléphone</h3>
       <p class="muted" data-t="dlHow">Le plus simple : scannez le QR code avec l'appareil photo du téléphone, puis ouvrez le fichier téléchargé. Ou touchez le bouton depuis le téléphone.</p>
-      <a class="btn" href="https://github.com/wbouaziz79/wirdi365-releases/releases/latest/download/Wirdi365.apk" data-t="dlBtn">Télécharger Wirdi365</a>
+      <a class="btn" href="https://github.com/wbouaziz79/wirdi365-releases/releases/latest/download/Wirdi365.apk"><span data-t="dlBtn">Télécharger Wirdi365</span> <span class="vbadge" id="v-hero"></span></a>
       <p class="muted" style="margin-top:12px"><span data-t="orUrl">Adresse directe :</span> <span class="url">github.com/wbouaziz79/wirdi365-releases/releases/latest</span></p>
       <div class="code">
         <span class="muted" data-t="dlCode">Avec l'application Downloader, entrez le code</span>
         <b>6708624</b>
         <span class="muted"><span data-t="orShort">ou l'adresse</span> <span class="url">aftv.news/6708624</span></span>
       </div>
-      <p class="muted" style="margin-top:12px" data-t="betaLine">Testeurs avancés : la toute dernière version beta, avant validation, est ici : <a class="beta" href="https://github.com/wbouaziz79/wirdi365-releases/releases/download/beta/Wirdi365.apk">Wirdi365 beta</a>.</p>
+      <p class="muted" style="margin-top:12px" data-t="heroStable">Le QR code, le bouton et le code Downloader installent la <b>version stable</b>. La bêta est juste en dessous.</p>
     </div>
   </section>
+
+  <h2 data-t="verTitle">Versions disponibles</h2>
+  <div class="two versions">
+    <section class="card ver" aria-labelledby="t-stable">
+      <span class="tag stable" id="t-stable" data-t="stableTag">Version stable</span>
+      <p class="vnum wait" id="v-stable">…</p>
+      <p class="muted" id="v-stable-date"></p>
+      <p class="muted" data-t="stableDesc">Vérifiée avant d'être publiée. Recommandée pour tout le monde.</p>
+      <span class="spacer"></span>
+      <a class="btn" href="https://github.com/wbouaziz79/wirdi365-releases/releases/latest/download/Wirdi365.apk" data-t="stableBtn">Télécharger la version stable</a>
+      <p class="vlink" id="v-stable-link"></p>
+    </section>
+    <section class="card ver" aria-labelledby="t-beta">
+      <span class="tag beta" id="t-beta" data-t="betaTag">Bêta</span>
+      <p class="vnum wait" id="v-beta">…</p>
+      <p class="muted" id="v-beta-date"></p>
+      <p class="muted" data-t="betaDesc">La toute dernière version, avant validation, pour les testeurs avancés. Elle peut encore contenir des erreurs.</p>
+      <span class="spacer"></span>
+      <a class="btn ghost" id="b-beta" href="https://github.com/wbouaziz79/wirdi365-releases/releases/download/beta/Wirdi365.apk" data-t="betaBtn">Télécharger la bêta</a>
+      <p class="vlink" id="v-beta-link"></p>
+    </section>
+  </div>
 
   <h2 data-t="stepsTitle">Installation en 3 étapes</h2>
   <ol class="steps">
     <li><span class="num">1</span><div><h3 data-t="s1t">Téléchargez le fichier</h3><p class="muted" data-t="s1">Scannez le QR code ou touchez « Télécharger ». Le fichier <b>Wirdi365.apk</b> arrive dans vos téléchargements.</p></div></li>
     <li><span class="num">2</span><div><h3 data-t="s2t">Autorisez l'installation</h3><p class="muted" data-t="s2">Android demande d'autoriser votre navigateur à installer des applications : acceptez. Si Play Protect affiche un avertissement, choisissez <b>Installer quand même</b>.</p></div></li>
-    <li><span class="num">3</span><div><h3 data-t="s3t">Ouvrez et choisissez</h3><p class="muted" data-t="s3">Au premier lancement, choisissez la langue, la lecture (riwaya) et votre ville pour les heures de prière. Pour une nouvelle version, revenez sur cette page.</p></div></li>
+    <li><span class="num">3</span><div><h3 data-t="s3t">Ouvrez et choisissez</h3><p class="muted" data-t="s3">Au premier lancement, choisissez la langue, la lecture (riwaya) et votre ville pour les heures de prière. Pour une nouvelle version, revenez sur cette page : le numéro installé se trouve dans Réglages › À propos.</p></div></li>
   </ol>
 
   <h2 data-t="beforeTitle">Bon à savoir</h2>
@@ -105,11 +141,14 @@
       dlHow: "Easiest: scan the QR code with your phone camera, then open the downloaded file. Or tap the button from your phone.",
       dlBtn: "Download Wirdi365", orUrl: "Direct address:",
       dlCode: "With the Downloader app, enter the code", orShort: "or the address",
-      betaLine: "Advanced testers: the very latest beta, before validation, is here: <a class=\"beta\" href=\"https://github.com/wbouaziz79/wirdi365-releases/releases/download/beta/Wirdi365.apk\">Wirdi365 beta</a>.",
+      heroStable: "The QR code, the button and the Downloader code install the <b>stable version</b>. The beta is just below.",
+      verTitle: "Available versions",
+      stableTag: "Stable version", stableDesc: "Checked before it is published. Recommended for everyone.", stableBtn: "Download the stable version",
+      betaTag: "Beta", betaDesc: "The very latest version, before validation, for advanced testers. It may still contain mistakes.", betaBtn: "Download the beta",
       stepsTitle: "Install in 3 steps",
       s1t: "Download the file", s1: "Scan the QR code or tap “Download”. The file <b>Wirdi365.apk</b> lands in your downloads.",
       s2t: "Allow the install", s2: "Android asks you to allow your browser to install apps: accept. If Play Protect shows a warning, choose <b>Install anyway</b>.",
-      s3t: "Open and choose", s3: "On first launch, pick your language, the reading (riwaya) and your city for prayer times. For a new version, come back to this page.",
+      s3t: "Open and choose", s3: "On first launch, pick your language, the reading (riwaya) and your city for prayer times. For a new version, come back to this page: the installed number is in Settings › About.",
       beforeTitle: "Good to know", needTitle: "You need",
       needList: "<li>An Android phone or tablet with <b>Android 8 or newer</b>.</li><li>About 150 MB of free space (the Mushaf is included and works offline).</li>",
       privTitle: "Your data",
@@ -126,11 +165,14 @@
       dlHow: "الأسهل: امسح رمز QR بكاميرا الهاتف ثم افتح الملف الذي تم تنزيله. أو اضغط على الزر من الهاتف.",
       dlBtn: "تنزيل Wirdi365", orUrl: "العنوان المباشر:",
       dlCode: "في تطبيق Downloader، أدخل الرمز", orShort: "أو العنوان",
-      betaLine: "للمختبرين المتقدمين: أحدث نسخة تجريبية قبل اعتمادها موجودة هنا: <a class=\"beta\" href=\"https://github.com/wbouaziz79/wirdi365-releases/releases/download/beta/Wirdi365.apk\">Wirdi365 beta</a>.",
+      heroStable: "رمز QR والزر ورمز Downloader تثبّت <b>النسخة المستقرة</b>. النسخة التجريبية أدناه مباشرة.",
+      verTitle: "النسخ المتاحة",
+      stableTag: "النسخة المستقرة", stableDesc: "تم التحقق منها قبل نشرها. موصى بها للجميع.", stableBtn: "تنزيل النسخة المستقرة",
+      betaTag: "النسخة التجريبية", betaDesc: "أحدث نسخة قبل اعتمادها، للمختبرين المتقدمين. قد تحتوي على بعض الأخطاء.", betaBtn: "تنزيل النسخة التجريبية",
       stepsTitle: "التثبيت في 3 خطوات",
       s1t: "نزّل الملف", s1: "امسح رمز QR أو اضغط «تنزيل». يصل الملف <b>Wirdi365.apk</b> إلى التنزيلات.",
       s2t: "اسمح بالتثبيت", s2: "يطلب أندرويد السماح للمتصفح بتثبيت التطبيقات: وافق. إذا ظهر تحذير Play Protect، اختر <b>التثبيت على أي حال</b>.",
-      s3t: "افتح واختر", s3: "عند أول تشغيل، اختر اللغة والرواية ومدينتك لمواقيت الصلاة. للحصول على إصدار جديد، عُد إلى هذه الصفحة.",
+      s3t: "افتح واختر", s3: "عند أول تشغيل، اختر اللغة والرواية ومدينتك لمواقيت الصلاة. للحصول على إصدار جديد، عُد إلى هذه الصفحة: رقم النسخة المثبّتة في الإعدادات › حول التطبيق.",
       beforeTitle: "معلومات مفيدة", needTitle: "ستحتاج إلى",
       needList: "<li>هاتف أو جهاز لوحي بنظام <b>أندرويد 8 أو أحدث</b>.</li><li>نحو 150 ميغابايت من المساحة (المصحف مدمج ويعمل دون إنترنت).</li>",
       privTitle: "بياناتك",
@@ -141,6 +183,56 @@
       title: "Wirdi365 — نسخة تجريبية"
     }
   };
+
+  // Version numbers, read from GitHub at each visit (api.github.com allows it from any page), so the
+  // page is right after a beta or a « Promote to stable » without being published again.
+  var V = { state: "loading" }, REPO = "wbouaziz79/wirdi365-releases", lang = "fr";
+  var L = {
+    fr: { published: "Publiée le ", none: "Pas encore de version", same: "Identique à la version stable : rien de plus récent à tester pour l'instant.",
+          unavailable: "Numéro indisponible pour le moment", page: "Détails sur GitHub", all: "Toutes les versions" },
+    en: { published: "Published on ", none: "No version yet", same: "Same as the stable version: nothing newer to test right now.",
+          unavailable: "Number unavailable right now", page: "Details on GitHub", all: "All versions" },
+    ar: { published: "نُشرت في ", none: "لا توجد نسخة بعد", same: "مطابقة للنسخة المستقرة: لا جديد للتجربة حاليًا.",
+          unavailable: "الرقم غير متاح حاليًا", page: "التفاصيل على GitHub", all: "كل النسخ" }
+  };
+  function semver(tag) { var m = /^v(\d+)\.(\d+)\.(\d+)$/.exec(tag || ""); return m ? [+m[1], +m[2], +m[3]] : null; }
+  function cmp(a, b) { for (var i = 0; i < 3; i++) if (a[i] !== b[i]) return a[i] - b[i]; return 0; }
+  function newest(list) { return list.sort(function (a, b) { return cmp(semver(b.tag_name), semver(a.tag_name)); })[0] || null; }
+  function day(iso) {
+    try { return new Intl.DateTimeFormat(lang === "ar" ? "ar-u-nu-latn" : lang, { day: "numeric", month: "long", year: "numeric" }).format(new Date(iso)); }
+    catch (e) { return iso.slice(0, 10); }
+  }
+  function el(id) { return document.getElementById(id); }
+  function show(prefix, rel, extra) {
+    var l = L[lang] || L.fr, num = el("v-" + prefix);
+    if (V.state === "loading") { num.textContent = "…"; num.className = "vnum wait"; return; }
+    if (!rel) {
+      num.textContent = V.state === "error" ? l.unavailable : l.none; num.className = "vnum wait";
+      el("v-" + prefix + "-date").textContent = "";
+      el("v-" + prefix + "-link").innerHTML = '<a href="https://github.com/' + REPO + '/releases">' + l.all + "</a>";
+      return;
+    }
+    num.textContent = rel.tag_name.slice(1); num.className = "vnum";
+    el("v-" + prefix + "-date").textContent = l.published + day(rel.published_at) + (extra ? " · " + extra : "");
+    el("v-" + prefix + "-link").innerHTML = '<a href="' + rel.html_url + '">' + l.page + "</a>";
+  }
+  function render() {
+    var l = L[lang] || L.fr, sameAsStable = V.stable && V.beta && cmp(semver(V.beta.tag_name), semver(V.stable.tag_name)) <= 0;
+    show("stable", V.stable);
+    show("beta", sameAsStable ? null : V.beta);
+    if (sameAsStable) { el("v-beta").textContent = V.stable.tag_name.slice(1); el("v-beta").className = "vnum wait"; el("v-beta-date").textContent = l.same; }
+    el("b-beta").style.display = sameAsStable ? "none" : "";
+    el("v-hero").textContent = V.stable ? V.stable.tag_name.slice(1) : "";
+  }
+  fetch("https://api.github.com/repos/" + REPO + "/releases?per_page=30", { headers: { Accept: "application/vnd.github+json" } })
+    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(function (all) {
+      var builds = all.filter(function (r) { return !r.draft && semver(r.tag_name); });
+      V.stable = newest(builds.filter(function (r) { return !r.prerelease; }));
+      V.beta = newest(builds.filter(function (r) { return r.prerelease; }));
+      V.state = "ok"; render();
+    })
+    .catch(function () { V.state = "error"; render(); });
   var nodes = document.querySelectorAll("[data-t]"), fr = { title: document.title };
   for (var i = 0; i < nodes.length; i++) fr[nodes[i].getAttribute("data-t")] = nodes[i].innerHTML;
   T.fr = fr;
@@ -153,7 +245,9 @@
     var b = document.querySelectorAll("[data-set]");
     for (var j = 0; j < b.length; j++) b[j].setAttribute("aria-pressed", b[j].getAttribute("data-set") === lang ? "true" : "false");
     try { localStorage.setItem("wirdi-lang", lang); } catch (e) {}
+    setLang(lang);
   }
+  function setLang(l) { lang = l; render(); }
   document.querySelector(".top").addEventListener("click", function (e) {
     var l = e.target.getAttribute && e.target.getAttribute("data-set"); if (l) apply(l);
   });
