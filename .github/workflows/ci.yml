@@ -122,6 +122,12 @@ jobs:
         working-directory: .
         env: { WIRDI_CODE_TOKEN: "${{ secrets.WIRDI_CODE_TOKEN }}" }
         run: mkdir code && cd code && checkout_code "$SHA"
+      # No version without its site: android (which publishes) needs this job. Refs older than the check pass.
+      - name: The site presents this version
+        env: { PUBLISH: "${{ needs.plan.outputs.publish }}" }
+        run: |
+          if [ "$PUBLISH" != true ] && [ ! -f tools/site/check_site.py ]; then echo "No site check in this ref"; exit 0; fi
+          python3 tools/site/check_site.py
       # Third-party dependencies only (public jars and POMs): never the build outputs of our code.
       # Saves Maven Central from a full download at every job (it answered 429 without it).
       - uses: actions/cache@v4
