@@ -295,7 +295,7 @@ jobs:
             --notes "Bundle signé avec la clé d'envoi, à téléverser dans la Play Console. Brouillon privé : jamais publié." >/dev/null
           echo "Play bundle $NAME kept as a private draft release"
 
-      # Testers page: docs/testers/*.html of the code become the pages of this repository.
+      # Site: docs/testers of the code (pages, then assets/) becomes the pages of this repository.
       - name: Publish the testers page
         if: needs.plan.outputs.publish == 'true'
         env: { GH_TOKEN: "${{ github.token }}" }
@@ -304,14 +304,16 @@ jobs:
           put() { # $1 = path in this repository, $2 = local file
             SHA_F=$(gh api "repos/$REPO/contents/$1" -q .sha 2>/dev/null || true)
             if [ -n "$SHA_F" ] && [ "$(gh api "repos/$REPO/contents/$1" -q .content | tr -d '\n' | base64 -d | sha256sum)" = "$(sha256sum < "$2")" ]; then echo "$1 unchanged"; return; fi
-            gh api -X PUT "repos/$REPO/contents/$1" -f message="Testers page from ${SHA::7}" -f content="$(base64 -w0 "$2")" ${SHA_F:+-f sha="$SHA_F"} >/dev/null
+            gh api -X PUT "repos/$REPO/contents/$1" -f message="Testers page from ${SHA::7}" ${SHA_F:+-f sha="$SHA_F"} -F content=@- >/dev/null < <(base64 -w0 "$2")
             echo "$1 published"
           }
-          printf '# Wirdi365 releases\n\nPublic download channel of the Wirdi365 Android app (APK + manifests only, no source code).\nTesters page: https://wbouaziz79.github.io/wirdi365-releases/\n' > /tmp/README.md
+          printf '# Wirdi365 releases\n\nPublic download channel of the Wirdi365 Android app (APK + manifests only, no source code).\nSite: https://wbouaziz79.github.io/wirdi365-releases/\nTesters page: https://wbouaziz79.github.io/wirdi365-releases/testers.html\n' > /tmp/README.md
           touch /tmp/nojekyll
           put README.md /tmp/README.md
+          # Assets and the other pages first: index.html never shows before what it links to.
+          (cd docs/testers && find . -type f ! -path ./index.html | sed 's|^\./||' | sort) > /tmp/site-files
+          while IFS= read -r f; do put "$f" "docs/testers/$f" < /dev/null; done < /tmp/site-files
           put index.html docs/testers/index.html
-          for f in docs/testers/*.html; do [ "$(basename "$f")" = index.html ] || put "$(basename "$f")" "$f"; done
           put .nojekyll /tmp/nojekyll
 
       # Every signed build of main is a beta (pre-release); « Promote to stable » makes it the latest release.
