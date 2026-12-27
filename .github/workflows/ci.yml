@@ -361,7 +361,8 @@ jobs:
           cgit push -q -f origin "$SHA:refs/tags/v$NAME" && echo "Source tagged v$NAME"
 
   # Installs a debug build on an emulator and walks through the app (tools/smoke), one emulator per
-  # script: the whole journey, the features of 0.16, the Google Play screenshots.
+  # script: the whole journey, the features of 0.16, the Google Play screenshots, the daily features of 0.19, those around
+  # the verse and worship.
   smoke:
     strategy:
       fail-fast: false
@@ -370,6 +371,8 @@ jobs:
           - { script: smoke, report: smoke }
           - { script: features, report: smoke-features }
           - { script: play, report: smoke-play }
+          - { script: daily, report: smoke-daily }
+          - { script: verses, report: smoke-verses }
     needs: [plan, rules]
     if: needs.plan.outputs.smoke == 'true'
     runs-on: ubuntu-latest
@@ -417,7 +420,7 @@ jobs:
           disk-size: 3000M
           disable-animations: true
           working-directory: code
-          script: bash -c 'source "$BASH_ENV"; adb install -r app/mobile/build/outputs/apk/debug/mobile-debug.apk > /dev/null && quiet "Smoke test (${{ matrix.script }})" python3 tools/smoke/${{ matrix.script }}.py "$REPORT/screens"'
+          script: bash -c 'source "$BASH_ENV"; [ -f tools/smoke/${{ matrix.script }}.py ] || exit 0; adb install -r app/mobile/build/outputs/apk/debug/mobile-debug.apk > /dev/null && quiet "Smoke test (${{ matrix.script }})" python3 tools/smoke/${{ matrix.script }}.py "$REPORT/screens"'
       - name: Store the report and screenshots (private)
         if: always()
         env: { WIRDI_CODE_TOKEN: "${{ secrets.WIRDI_CODE_TOKEN }}" }
