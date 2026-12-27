@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Wirdi365 : Coran, Khatma et prière</title>
 <meta name="description" content="Lire le Coran, suivre sa Khatma et prier à l'heure, sur Android. Gratuit, sans publicité, hors ligne. Quran, Khatma and prayer times for Android. القرآن والختمة ومواقيت الصلاة على أندرويد.">
+<meta name="wirdi:version" content="0.19.1">
 <meta name="theme-color" content="#073D35">
 <link rel="canonical" href="https://wbouaziz79.github.io/wirdi365-releases/">
 <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
@@ -67,6 +68,11 @@
   .part li { padding:13px 0; border-top:1px solid var(--line); }
   .part li b { color:var(--emerald); }
 
+  .news { padding:0 0 84px; }
+  .news ul { list-style:none; display:grid; grid-template-columns:repeat(3, 1fr); gap:0 40px; margin-top:28px; }
+  .news li { padding:18px 0; border-top:2px solid var(--jade); color:var(--soft); }
+  .news b { display:block; color:var(--emerald); }
+
   .also { padding:80px 0; background:#EFEADD; }
   .also dl { display:grid; grid-template-columns:repeat(3, 1fr); gap:32px 40px; margin-top:32px; }
   dt { font-weight:800; color:var(--emerald); }
@@ -100,7 +106,8 @@
     .part:nth-child(even) .phone { order:0; }
     .part .phone { max-width:260px; }
     .also dl { grid-template-columns:1fr 1fr; }
-    .vows ul { grid-template-columns:1fr; }
+    .vows ul, .news ul { grid-template-columns:1fr; }
+    .news { padding-bottom:60px; }
     .also, .vows, .sources { padding:60px 0; }
     .contact { padding-bottom:60px; }
     .sources dl > div { grid-template-columns:1fr; }
@@ -125,7 +132,7 @@
         <h1 data-t="h1">Coran, Khatma et prière, chaque jour</h1>
         <p class="lead" data-t="lead">Wirdi365 vous aide à lire votre part du Coran et à prier à l'heure. Gratuite et sans publicité, l'application fonctionne même sans connexion, sur téléphone et tablette Android.</p>
         <a class="btn" href="testers.html" data-t="cta">Installer la version de test</a>
-        <p class="soon" data-t="soon">Bientôt sur Google Play. En attendant, la version de test s'installe depuis ce site. Cette page présente la bêta actuelle.</p>
+        <p class="soon" data-t="soon">Bientôt sur Google Play. En attendant, la version de test s'installe depuis ce site. Cette page présente la dernière version, bêta comprise.</p>
       </div>
       <img class="phone" data-shot="home" data-alt="altHome" src="assets/shots/fr-home.webp" width="640" height="1280" alt="L'accueil de Wirdi365 : la prochaine prière et le wird du jour">
     </div>
@@ -159,6 +166,14 @@
       <img class="phone" loading="lazy" data-shot="prayer" data-alt="altPrayer" src="assets/shots/fr-prayer.webp" width="640" height="1280" alt="L'onglet Adoration : la prochaine prière et les horaires du jour">
     </section>
   </div>
+
+  <!-- Rewritten at every version, in the three languages (tools/site/check_site.py). -->
+  <section class="news" id="news">
+    <div class="wrap">
+      <h2 data-t="newT">Nouveau dans la version 0.19.1</h2>
+      <ul data-t="newL"><li><b>Le wird depuis l'accueil</b>« Écouter » et « Comprendre » sont sur la carte du jour, et la lecture reprend à la page de votre Khatma.</li><li><b>Une seule langue</b>Le tafsir et la traduction suivent la langue de l'application.</li><li><b>Plus lisible, plus clair</b>Les versets des Athkar sont plus grands, et une sauvegarde confirme qu'elle est terminée.</li></ul>
+    </div>
+  </section>
 
   <section class="also">
     <div class="wrap">
@@ -210,7 +225,7 @@
       h1: "Quran, Khatma and prayer, every day",
       lead: "Wirdi365 helps you read your share of the Quran and pray on time. Free and without ads, it works even offline, on Android phones and tablets.",
       cta: "Install the test version",
-      soon: "Coming to Google Play. Until then, the test version installs from this site. This page shows the current beta.",
+      soon: "Coming to Google Play. Until then, the test version installs from this site. This page shows the latest version, betas included.",
       altHome: "Wirdi365 home screen: the next prayer and today's wird",
       readT: "The Mushaf, just as it is printed",
       readP: "Three riwayas, Qalun, Warsh and Hafs, with the fonts of the King Fahd Complex. The text grows larger without ever scrolling sideways.",
@@ -224,6 +239,8 @@
       prP: "Times are computed on your phone for more than 34,000 cities, with your country's method, and can be adjusted to the minute.",
       prL: "<li><b>An alert for each prayer:</b> notification, sound or adhan.</li><li><b>Widgets</b> with the time left before the next prayer.</li><li><b>The Qibla</b> and the Hijri date.</li>",
       altPrayer: "The Worship tab: the next prayer and today's times",
+      newT: "New in version 0.19.1",
+      newL: "<li><b>Your wird from the home screen</b>“Listen” and “Understand” are on the day's card, and reading goes on at your Khatma's page.</li><li><b>One language</b>The tafsir and the translation follow the app's language.</li><li><b>Easier to read, clearer</b>Verses in the Athkar are larger, and a backup confirms that it is done.</li>",
       alsoT: "And also",
       alsoL: "<div><dt>Athkar</dt><dd>Morning, evening, after prayer, sleep, waking and the mosque.</dd></div><div><dt>Tasbih</dt><dd>A simple counter, always at hand.</dd></div><div><dt>Zakat</dt><dd>Gold, silver, savings and trade goods.</dd></div><div><dt>Learning by heart</dt><dd>Passages to review, spaced out once you know them.</dd></div><div><dt>Voluntary fasts</dt><dd>A reminder the evening before, for the days you choose.</dd></div><div><dt>Backup</dt><dd>Your data in a file you keep where you like.</dd></div>",
       vowT: "Our commitments",
@@ -240,7 +257,7 @@
       h1: "القرآن والختمة والصلاة، كل يوم",
       lead: "يعينك Wirdi365 على قراءة وردك من القرآن وأداء الصلاة في وقتها. مجاني وبلا إعلانات، ويعمل حتى دون اتصال، على هواتف أندرويد وأجهزته اللوحية.",
       cta: "تثبيت النسخة التجريبية",
-      soon: "قريبًا على Google Play. وإلى ذلك الحين تُثبَّت النسخة التجريبية من هذا الموقع. وتعرض هذه الصفحة الإصدار بيتا الحالي.",
+      soon: "قريبًا على Google Play. وإلى ذلك الحين تُثبَّت النسخة التجريبية من هذا الموقع. وتعرض هذه الصفحة أحدث إصدار، بما في ذلك إصدارات بيتا.",
       altHome: "الصفحة الرئيسية في Wirdi365: الصلاة القادمة وورد اليوم",
       readT: "المصحف كما هو مطبوع",
       readP: "ثلاث روايات، قالون وورش وحفص، بخطوط مجمع الملك فهد. ويكبر النص دون أي تمرير جانبي.",
@@ -254,6 +271,8 @@
       prP: "تُحسب المواقيت على هاتفك لأكثر من 34 ألف مدينة، بطريقة بلدك، ويمكن تعديلها بالدقيقة.",
       prL: "<li><b>تنبيه لكل صلاة:</b> إشعار أو صوت أو أذان.</li><li><b>أدوات للشاشة الرئيسية</b> تعرض الوقت المتبقي للصلاة القادمة.</li><li><b>القبلة</b> والتاريخ الهجري.</li>",
       altPrayer: "تبويب العبادات: الصلاة القادمة ومواقيت اليوم",
+      newT: "الجديد في الإصدار 0.19.1",
+      newL: "<li><b>الورد من الصفحة الرئيسية</b>«الاستماع» و«الفهم» في بطاقة اليوم، وتُستأنف القراءة من صفحة ختمتك.</li><li><b>لغة واحدة</b>يتبع التفسير وترجمة المعاني لغة التطبيق.</li><li><b>قراءة أوضح</b>كُبّرت آيات الأذكار، ويؤكد النسخ الاحتياطي اكتماله.</li>",
       alsoT: "وأيضًا",
       alsoL: "<div><dt>الأذكار</dt><dd>الصباح والمساء وبعد الصلاة والنوم والاستيقاظ والمسجد.</dd></div><div><dt>المسبحة</dt><dd>عدّاد بسيط في متناول يدك.</dd></div><div><dt>الزكاة</dt><dd>الذهب والفضة والمدّخرات وعروض التجارة.</dd></div><div><dt>الحفظ</dt><dd>مقاطع للمراجعة تتباعد كلما أتقنتها.</dd></div><div><dt>صيام التطوع</dt><dd>تذكير في الليلة السابقة للأيام التي تختارها.</dd></div><div><dt>النسخ الاحتياطي</dt><dd>بياناتك في ملف تحفظه حيث تشاء.</dd></div>",
       vowT: "التزاماتنا",
