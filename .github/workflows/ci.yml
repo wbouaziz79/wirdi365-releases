@@ -361,7 +361,8 @@ jobs:
           cgit push -q -f origin "$SHA:refs/tags/v$NAME" && echo "Source tagged v$NAME"
 
   # Installs a debug build on an emulator and walks through the app (tools/smoke), one emulator per
-  # script: the whole journey, the features of 0.16, the Google Play screenshots, the daily features of 0.19.
+  # script: the whole journey, the features of 0.16, the Google Play screenshots, the daily features of 0.19, those around
+  # the verse and worship.
   smoke:
     strategy:
       fail-fast: false
@@ -371,6 +372,7 @@ jobs:
           - { script: features, report: smoke-features }
           - { script: play, report: smoke-play }
           - { script: daily, report: smoke-daily }
+          - { script: verses, report: smoke-verses }
     needs: [plan, rules]
     if: needs.plan.outputs.smoke == 'true'
     runs-on: ubuntu-latest
