@@ -1,0 +1,68 @@
+name: Export the signing key for Google Play
+
+# Run once, by hand, when the Play Console asks for our own app signing key
+# (Setup › App signing › Change key › « Use your own key » / « Export and upload a key from Java keystore »).
+# The key is encrypted with Google's public key by Google's PEPK tool: only Google can read the result.
+# The encrypted file is kept as a private draft release of the code repository (never in this public
+# repository, its logs or its artifacts); download it there and upload it in the Play Console.
+on:
+  workflow_dispatch:
+    inputs:
+      encryption_key:
+        description: "Content of encryption_public_key.pem from the Play Console (paste it all; line breaks may be lost)"
+        required: true
+      pepk_url:
+        description: "Link of pepk.jar given by the Play Console (keep the default unless the Console shows another)"
+        required: true
+        default: "https://www.gstatic.com/play-apps-publisher-rapid/signing-tool/prod/pepk.jar"
+
+permissions:
+  contents: read
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: self, sparse-checkout: .github/ci, persist-credentials: false }
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 21 }
+      - name: Export, encrypted for Google
+        env:
+          KEYSTORE_B64: ${{ secrets.WIRDI_KEYSTORE_B64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.WIRDI_KEYSTORE_PASSWORD }}
+          ENCRYPTION_KEY: ${{ inputs.encryption_key }}
+          PEPK_URL: ${{ inputs.pepk_url }}
+          GH_TOKEN: ${{ secrets.WIRDI_CODE_TOKEN }}
+        run: |
+          set -euo pipefail
+          source self/.github/ci/lib.sh
+          [ -n "$KEYSTORE_B64" ] && [ -n "$KEYSTORE_PASSWORD" ] || { echo "::error::No signing key in this repository's secrets"; exit 1; }
+          case "$PEPK_URL" in https://www.gstatic.com/*|https://dl.google.com/*) ;; *) echo "::error::pepk.jar must come from Google (gstatic.com or dl.google.com)"; exit 1;; esac
+          WORK=$(mktemp -d); trap 'rm -rf "$WORK"' EXIT; cd "$WORK"
+          echo "$KEYSTORE_B64" | tr -d '\r\n ' | base64 -d > release.jks
+          # The pasted PEM loses its line breaks in the form field: rebuild it.
+          BODY=$(printf '%s' "$ENCRYPTION_KEY" | sed -e 's/-----[A-Z ]*-----//g' | tr -d ' \r\n\t')
+          { echo "-----BEGIN PUBLIC KEY-----"; echo "$BODY" | fold -w 64; echo "-----END PUBLIC KEY-----"; } > encryption_public_key.pem
+          openssl pkey -pubin -in encryption_public_key.pem -noout || { echo "::error::The encryption key is not a valid public key"; exit 1; }
+          curl -fsSL "$PEPK_URL" -o pepk.jar
+          echo "pepk.jar SHA-256: $(sha256sum pepk.jar | cut -c1-64)"
+          # Passwords as options; versions that do not know them prompt instead, so they also come on stdin.
+          pepk() {
+            printf '%s\n%s\n' "$KEYSTORE_PASSWORD" "$KEYSTORE_PASSWORD" | java -jar pepk.jar \
+              --keystore=release.jks --alias=wirdi365 --output=wirdi365-signing-key.zip \
+              --include-cert --rsa-aes-encryption --encryption-key-path=encryption_public_key.pem "$@" > pepk.log 2>&1
+          }
+          pepk --keystore-pass="$KEYSTORE_PASSWORD" --key-pass="$KEYSTORE_PASSWORD" || pepk \
+            || { grep -v -F "$KEYSTORE_PASSWORD" pepk.log | tail -20; echo "::error::PEPK failed"; exit 1; }
+          [ -s wirdi365-signing-key.zip ] || { echo "::error::PEPK wrote nothing"; exit 1; }
+          # Certificate fingerprints are public: they are what the Play Console and the OAuth client show.
+          keytool -list -v -keystore release.jks -storepass "$KEYSTORE_PASSWORD" -alias wirdi365 \
+            | grep -E "SHA1:|SHA256:" | sed 's/^\s*/Certificate /' | tee -a "$GITHUB_STEP_SUMMARY"
+          TAG=play-signing-key-export
+          gh release delete "$TAG" -R "$CODE_REPO" --yes --cleanup-tag 2>/dev/null || true
+          gh release create "$TAG" wirdi365-signing-key.zip -R "$CODE_REPO" --draft \
+            --title "Clé de signature pour Google Play (chiffrée pour Google)" \
+            --notes "Fichier produit par PEPK, chiffré avec la clé publique de Google : à téléverser dans Play Console › Intégrité de l'application › Signature d'application › Modifier la clé. Brouillon privé, à supprimer une fois accepté par Google." >/dev/null
+          echo "Encrypted key kept as the private draft release $TAG of the code repository" | tee -a "$GITHUB_STEP_SUMMARY"
