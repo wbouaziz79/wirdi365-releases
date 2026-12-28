@@ -181,8 +181,7 @@ jobs:
             pip install -q uharfbuzz==0.57.0 fonttools==4.69.1 &&
             python3 tools/content/build_tajwid.py tools/content/tajwid.json \
               core/content/src/main/assets/content/tajwid.db \
-              core/content/src/main/kotlin/com/wirdi365/core/content/TajwidContent.kt &&
-            git diff --exit-code -- core/content
+              core/content/src/main/kotlin/com/wirdi365/core/content/TajwidContent.kt --check
           }
           [ ! -f tools/content/build_tajwid.py ] || quiet "Tajwid asset is reproducible" check_tajwid
       - name: Store the report (private)
