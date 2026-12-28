@@ -370,7 +370,7 @@ jobs:
 
   # Installs a debug build on an emulator and walks through the app (tools/smoke), one emulator per
   # script: the whole journey, the features of 0.16, the Google Play screenshots, the daily features of 0.19, those around
-  # the verse and worship.
+  # the verse and worship, the quizzes, Hajj and Umrah, and the update over the published version.
   smoke:
     strategy:
       fail-fast: false
@@ -381,6 +381,9 @@ jobs:
           - { script: play, report: smoke-play }
           - { script: daily, report: smoke-daily }
           - { script: verses, report: smoke-verses }
+          - { script: quiz, report: smoke-quiz }
+          - { script: hajj, report: smoke-hajj }
+          - { script: upgrade, report: smoke-upgrade }
     needs: [plan, rules]
     if: needs.plan.outputs.smoke == 'true'
     runs-on: ubuntu-latest
@@ -408,6 +411,23 @@ jobs:
             gradle-deps-
       - name: Build the debug APK
         run: quiet "Build the debug APK" ./gradlew :app:mobile:assembleDebug
+      # The update is tried from the version testers have (its source tag), signed with this runner's
+      # debug key like the new one. Skipped, with the script, for code that does not have it.
+      - name: Build the version published before
+        if: matrix.script == 'upgrade'
+        env: { WIRDI_CODE_TOKEN: "${{ secrets.WIRDI_CODE_TOKEN }}" }
+        run: |
+          [ -f tools/smoke/upgrade.py ] || exit 0
+          build_old() {
+            local name
+            name=$(curl -fsSL "https://github.com/$GITHUB_REPOSITORY/releases/download/beta/beta.json" | python3 -c "import json,sys; print(json.load(sys.stdin)['versionName'])") || return 1
+            [[ "$name" =~ ^[0-9.]+$ ]] || return 1
+            echo "From $name"
+            cp app/mobile/build/outputs/apk/debug/mobile-debug.apk /tmp/new.apk &&
+              mkdir -p /tmp/old && cd /tmp/old && checkout_code "refs/tags/v$name" &&
+              ./gradlew :app:mobile:assembleDebug && cp app/mobile/build/outputs/apk/debug/mobile-debug.apk /tmp/old.apk
+          }
+          quiet "Build the version published before" build_old
       - name: Free disk space for the emulator image
         working-directory: .
         run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android/sdk/ndk /opt/ghc /usr/local/share/boost /opt/hostedtoolcache/CodeQL
@@ -428,7 +448,7 @@ jobs:
           disk-size: 3000M
           disable-animations: true
           working-directory: code
-          script: bash -c 'source "$BASH_ENV"; [ -f tools/smoke/${{ matrix.script }}.py ] || exit 0; adb install -r app/mobile/build/outputs/apk/debug/mobile-debug.apk > /dev/null && quiet "Smoke test (${{ matrix.script }})" python3 tools/smoke/${{ matrix.script }}.py "$REPORT/screens"'
+          script: bash -c 'source "$BASH_ENV"; [ -f tools/smoke/${{ matrix.script }}.py ] || exit 0; APK=app/mobile/build/outputs/apk/debug/mobile-debug.apk; [ ${{ matrix.script }} != upgrade ] || { APK=/tmp/old.apk; export NEW_APK=/tmp/new.apk; }; adb install -r $APK > /dev/null && quiet "Smoke test (${{ matrix.script }})" python3 tools/smoke/${{ matrix.script }}.py "$REPORT/screens"'
       - name: Store the report and screenshots (private)
         if: always()
         env: { WIRDI_CODE_TOKEN: "${{ secrets.WIRDI_CODE_TOKEN }}" }
