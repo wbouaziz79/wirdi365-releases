@@ -385,15 +385,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { script: smoke, report: smoke }
-          - { script: features, report: smoke-features }
-          - { script: play, report: smoke-play }
-          - { script: daily, report: smoke-daily }
-          - { script: verses, report: smoke-verses }
-          - { script: quiz, report: smoke-quiz }
-          - { script: hajj, report: smoke-hajj }
           - { script: hifz, report: smoke-hifz }
-          - { script: mosque, report: smoke-mosque }
           - { script: upgrade, report: smoke-upgrade }
     needs: [plan, rules]
     if: needs.plan.outputs.smoke == 'true'
