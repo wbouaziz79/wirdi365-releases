@@ -379,7 +379,7 @@ jobs:
 
   # Installs a debug build on an emulator and walks through the app (tools/smoke), one emulator per
   # script: the whole journey, the features of 0.16, the Google Play screenshots, the daily features of 0.19, those around
-  # the verse and worship, the quizzes, Hajj and Umrah, learning by heart, and the update over the published version.
+  # the verse and worship, the quizzes, Hajj and Umrah, learning by heart, my mosque, and the update over the published version.
   smoke:
     strategy:
       fail-fast: false
@@ -393,6 +393,7 @@ jobs:
           - { script: quiz, report: smoke-quiz }
           - { script: hajj, report: smoke-hajj }
           - { script: hifz, report: smoke-hifz }
+          - { script: mosque, report: smoke-mosque }
           - { script: upgrade, report: smoke-upgrade }
     needs: [plan, rules]
     if: needs.plan.outputs.smoke == 'true'
