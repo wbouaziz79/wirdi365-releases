@@ -175,6 +175,15 @@ jobs:
             git diff --exit-code -- feature/suramap
           }
           quiet "Sura maps asset is reproducible" check_suramaps
+      - name: Tajwid asset is reproducible
+        run: |
+          check_tajwid() {
+            pip install -q uharfbuzz==0.57.0 fonttools==4.69.1 &&
+            python3 tools/content/build_tajwid.py tools/content/tajwid.json \
+              core/content/src/main/assets/content/tajwid.db \
+              core/content/src/main/kotlin/com/wirdi365/core/content/TajwidContent.kt --check
+          }
+          [ ! -f tools/content/build_tajwid.py ] || quiet "Tajwid asset is reproducible" check_tajwid
       - name: Store the report (private)
         if: always()
         env: { WIRDI_CODE_TOKEN: "${{ secrets.WIRDI_CODE_TOKEN }}" }
@@ -379,7 +388,7 @@ jobs:
 
   # Installs a debug build on an emulator and walks through the app (tools/smoke), one emulator per
   # script: the whole journey, the features of 0.16, the Google Play screenshots, the daily features of 0.19, those around
-  # the verse and worship, the quizzes, Hajj and Umrah, learning by heart, my mosque, and the update over the published version.
+  # the verse and worship, the quizzes, Hajj and Umrah, learning by heart, my mosque, the coloured tajwid, and the update over the published version.
   smoke:
     strategy:
       fail-fast: false
@@ -395,6 +404,10 @@ jobs:
           - { script: hifz, report: smoke-hifz }
           - { script: mosque, report: smoke-mosque }
           - { script: upgrade, report: smoke-upgrade }
+          # The coloured tajwid also on the oldest Android supported and on a newer one (ADR 0024).
+          - { script: tajwid, report: smoke-tajwid }
+          - { script: tajwid, report: smoke-tajwid-api26, api: 26 }
+          - { script: tajwid, report: smoke-tajwid-api35, api: 35 }
     needs: [plan, rules]
     if: needs.plan.outputs.smoke == 'true'
     runs-on: ubuntu-latest
@@ -451,7 +464,7 @@ jobs:
       - name: Run on the emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 34
+          api-level: ${{ matrix.api || 34 }}
           arch: x86_64
           target: google_apis
           profile: pixel_6
