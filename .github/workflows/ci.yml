@@ -159,6 +159,13 @@ jobs:
             git diff --exit-code -- feature/worship/src/main/assets/athkar feature/worship/src/main/kotlin/com/wirdi365/feature/worship/AthkarContent.kt
           }
           quiet "Athkar asset is reproducible" check_athkar
+          check_hajj() {
+            python3 -I tools/content/build_hajj.py tools/content/hajj.json tools/content/athkar.json /tmp/athkar-src/hisn.json \
+              feature/hajj/src/main/assets/hajj/hajj.json \
+              feature/hajj/src/main/kotlin/com/wirdi365/feature/hajj/HajjContent.kt &&
+            git diff --exit-code -- feature/hajj
+          }
+          [ ! -f tools/content/build_hajj.py ] || quiet "Hajj asset is reproducible" check_hajj
       - name: Sura maps asset is reproducible
         run: |
           check_suramaps() {
