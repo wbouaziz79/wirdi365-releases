@@ -381,6 +381,7 @@ jobs:
           - { script: play, report: smoke-play }
           - { script: daily, report: smoke-daily }
           - { script: verses, report: smoke-verses }
+          - { script: hajj, report: smoke-hajj }
     needs: [plan, rules]
     if: needs.plan.outputs.smoke == 'true'
     runs-on: ubuntu-latest
