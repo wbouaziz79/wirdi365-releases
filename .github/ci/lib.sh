@@ -57,24 +57,34 @@ keep_build_reports() {
 # push_report JOB: stores $REPORT in the private repo, branch ci-reports, at <ref>/<sha7>/<job>/.
 push_report() {
   [ -d "$REPORT" ] || return 0
-  local dest repo i
+  local dest repo i parent tree commit
   dest="${REF//\//_}/${SHA:0:7}/$1"
   repo="${RUNNER_TEMP:-/tmp}/ci-reports"
-  for i in 1 2 3 4 5; do
-    rm -rf "$repo" && mkdir -p "$repo"
+  rm -rf "$repo" && git init -q "$repo" && git -C "$repo" remote add origin "https://github.com/$CODE_REPO.git" || return 0
+  # Many emulators store their report at the same time: the old reports (2 GB) are neither downloaded nor
+  # checked out, so that a try takes seconds and rarely meets another one.
+  for i in 1 2 3 4 5 6 7 8 9 10 11 12; do
     if (
-      cd "$repo" && git init -q . && git remote add origin "https://github.com/$CODE_REPO.git"
-      if cgit fetch -q --depth=1 origin ci-reports 2>/dev/null; then git checkout -q -b r FETCH_HEAD; else git checkout -q --orphan r; fi
-      rm -rf "$dest" && mkdir -p "$dest" && cp -r "$REPORT"/. "$dest"/
-      git add -A
-      git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
-        commit -q -m "CI report: $1 of ${SHA:0:7} (run $GITHUB_RUN_ID)"
-      cgit push -q origin HEAD:refs/heads/ci-reports
+      cd "$repo" || exit 1
+      parent=""
+      if cgit fetch -q --depth=1 --filter=blob:none origin ci-reports 2>/dev/null; then
+        parent=$(git rev-parse FETCH_HEAD) && git read-tree "$parent" || exit 1
+      elif [ -n "$(cgit ls-remote origin refs/heads/ci-reports)" ]; then
+        exit 1 # the branch is there, only the network failed: never start it again from nothing
+      fi
+      git rm -r -q --cached --ignore-unmatch -- "$dest" || exit 1
+      (cd "$REPORT" && find . -type f -print0) | while IFS= read -r -d '' f; do
+        printf '100644 %s\t%s\n' "$(git hash-object -w "$REPORT/$f")" "$dest/${f#./}"
+      done | git update-index --index-info || exit 1
+      tree=$(git write-tree --missing-ok) || exit 1
+      commit=$(git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+        commit-tree "$tree" ${parent:+-p "$parent"} -m "CI report: $1 of ${SHA:0:7} (run $GITHUB_RUN_ID)") || exit 1
+      cgit push -q origin "$commit:refs/heads/ci-reports"
     ); then
       echo "Report stored in the private repository (ci-reports/$dest)"
       return 0
     fi
-    sleep $((i * 5))
+    sleep $((RANDOM % 10 + 2))
   done
   echo "::warning::The report could not be stored"
 }
