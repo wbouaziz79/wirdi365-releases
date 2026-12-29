@@ -389,22 +389,26 @@ jobs:
   # Installs a debug build on an emulator and walks through the app (tools/smoke), one emulator per
   # script: the whole journey, the features of 0.16, the Google Play screenshots, the daily features of 0.19, those around
   # the verse and worship, the quizzes, Hajj and Umrah, learning by heart, my mosque, the coloured tajwid, and the update over the published version.
+  # The mosque part runs on Android 13: a call missing before Android 14 crashed 0.21.0 there.
   smoke:
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { script: smoke, report: smoke, api: 33 }
-          - { script: features, report: smoke-features, api: 33 }
+          - { script: smoke, report: smoke }
+          - { script: features, report: smoke-features }
           - { script: play, report: smoke-play }
-          - { script: daily, report: smoke-daily, api: 33 }
-          - { script: verses, report: smoke-verses, api: 33 }
-          - { script: quiz, report: smoke-quiz, api: 33 }
-          - { script: hajj, report: smoke-hajj, api: 33 }
-          - { script: hifz, report: smoke-hifz, api: 33 }
+          - { script: daily, report: smoke-daily }
+          - { script: verses, report: smoke-verses }
+          - { script: quiz, report: smoke-quiz }
+          - { script: hajj, report: smoke-hajj }
+          - { script: hifz, report: smoke-hifz }
           - { script: mosque, report: smoke-mosque, api: 33 }
+          - { script: upgrade, report: smoke-upgrade }
           # The coloured tajwid also on the oldest Android supported and on a newer one (ADR 0024).
-          - { script: tajwid, report: smoke-tajwid, api: 33 }
+          - { script: tajwid, report: smoke-tajwid }
+          - { script: tajwid, report: smoke-tajwid-api26, api: 26 }
+          - { script: tajwid, report: smoke-tajwid-api35, api: 35 }
     needs: [plan, rules]
     if: needs.plan.outputs.smoke == 'true'
     runs-on: ubuntu-latest
