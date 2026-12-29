@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Wirdi365 : Coran, Khatma et prière</title>
-<meta name="description" content="Lire le Coran, suivre sa Khatma et prier à l'heure, sur Android. Gratuit, sans publicité, hors ligne. Quran, Khatma and prayer times for Android. القرآن والختمة ومواقيت الصلاة على أندرويد.">
+<meta name="description" content="Lire le Coran, partager une Khatma en groupe et prier à l'heure, sur Android. Gratuit, sans publicité. Quran, group Khatma and prayer times for Android. القرآن والختمة الجماعية ومواقيت الصلاة على أندرويد.">
 <meta name="wirdi:version" content="0.21.1">
 <meta name="theme-color" content="#073D35">
 <link rel="canonical" href="https://wbouaziz79.github.io/wirdi365-releases/">
@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="assets/icon-192.png">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Wirdi365">
-<meta property="og:description" content="Coran, Khatma et prière, chaque jour. Gratuit, sans publicité, hors ligne.">
+<meta property="og:description" content="Coran, prière et Khatma en groupe. Gratuit, sans publicité, sans inscription.">
 <meta property="og:url" content="https://wbouaziz79.github.io/wirdi365-releases/">
 <meta property="og:image" content="https://wbouaziz79.github.io/wirdi365-releases/assets/share-fr.jpg">
 <meta name="twitter:card" content="summary_large_image">
@@ -57,6 +57,27 @@
   .phone { display:block; width:100%; max-width:300px; height:auto; aspect-ratio:1/2; border-radius:28px; background:#0B2B26; box-shadow:0 0 0 7px #0B2B26, 0 24px 50px rgba(7,61,53,.26); }
   .head .phone { justify-self:center; max-width:330px; margin-bottom:-90px; box-shadow:0 0 0 7px #062A25, 0 0 0 8px rgba(217,190,134,.3), 0 30px 70px rgba(0,0,0,.4); }
 
+  .more { display:inline-flex; align-items:center; min-height:48px; margin-inline-start:22px; color:var(--ivory); font-weight:700; }
+  .group { padding:96px 0; background:#DCEBE4; }
+  .group .wrap { display:grid; grid-template-columns:1fr 1.05fr; gap:64px; align-items:center; }
+  .group p { margin-top:16px; max-width:34em; }
+  .group ul { list-style:none; margin-top:24px; }
+  .group li { padding:13px 0; border-top:1px solid #B5D1C5; }
+  .group li b { color:var(--emerald); }
+  .board { padding:28px; border-radius:24px; background:#fff; box-shadow:0 24px 50px rgba(7,61,53,.16); }
+  .board strong { display:block; font-size:1.3em; line-height:1.4; color:var(--emerald); }
+  .juz { display:grid; grid-template-columns:repeat(6, 1fr); gap:8px; margin-top:20px; }
+  .juz i { display:grid; place-items:center; height:54px; border-radius:12px; font:700 17px Manrope, sans-serif; }
+  i.r { background:var(--jade); color:#fff; }
+  i.t { background:#DCEBE4; color:var(--emerald); }
+  i.f { border:1.5px dashed #7F9A91; color:var(--soft); }
+  .board p { display:flex; flex-wrap:wrap; gap:6px 20px; }
+  .key span::before { content:""; display:inline-block; width:14px; height:14px; margin-inline-end:7px; border-radius:4px; vertical-align:-1px; }
+  .key .r::before { background:var(--jade); } .key .t::before { background:#B5D1C5; } .key .f::before { border:1.5px dashed #7F9A91; }
+  .board .who { padding-top:16px; border-top:1px solid var(--line); }
+  .who b { color:var(--jade); }
+  .board .note { font-size:.86em; color:var(--soft); }
+
   .part { display:grid; grid-template-columns:1fr 1fr; gap:64px; align-items:center; padding:88px 0; }
   .part + .part { border-top:1px solid var(--line); }
   .part .phone { justify-self:center; }
@@ -99,7 +120,8 @@
   footer a { color:var(--ivory); display:inline-flex; align-items:center; min-height:48px; }
 
   @media (max-width:800px) {
-    .head, .part { grid-template-columns:1fr; gap:44px; }
+    .head, .part, .group .wrap { grid-template-columns:1fr; gap:44px; }
+    .group { padding:60px 0; }
     .head { padding-top:12px; }
     .head .phone { max-width:270px; margin-bottom:-60px; }
     .part { padding:60px 0; }
@@ -112,7 +134,7 @@
     .contact { padding-bottom:60px; }
     .sources dl > div { grid-template-columns:1fr; }
   }
-  @media (max-width:480px) { .wrap { padding:0 20px; } .also dl { grid-template-columns:1fr; gap:22px; } .langs { margin-inline-start:-13px; } .btn { width:100%; justify-content:center; text-align:center; } }
+  @media (max-width:480px) { .wrap { padding:0 20px; } .also dl { grid-template-columns:1fr; gap:22px; } .langs { margin-inline-start:-13px; } .btn { width:100%; justify-content:center; text-align:center; } .more { margin:8px 0 0; } .board { padding:20px; } .juz { gap:6px; } .juz i { height:46px; } }
   @media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } }
 </style>
 </head>
@@ -129,9 +151,10 @@
     </div>
     <div class="head">
       <div>
-        <h1 data-t="h1">Coran, Khatma et prière, chaque jour</h1>
-        <p class="lead" data-t="lead">Wirdi365 vous aide à lire votre part du Coran et à prier à l'heure. Gratuite et sans publicité, l'application fonctionne même sans connexion, sur téléphone et tablette Android.</p>
+        <h1 data-t="h1">Coran, prière et Khatma en groupe</h1>
+        <p class="lead" data-t="lead">Wirdi365 vous aide à lire votre part du Coran, à compléter une Khatma avec vos proches et à prier à l'heure. Gratuite et sans publicité, sur téléphone et tablette Android.</p>
         <a class="btn" href="testers.html" data-t="cta">Installer la version de test</a>
+        <a class="more" href="#groupe" data-t="grpGo">La Khatma en groupe</a>
         <p class="soon" data-t="soon">Bientôt sur Google Play. En attendant, la version de test s'installe depuis ce site. Cette page présente la dernière version, bêta comprise.</p>
       </div>
       <img class="phone" data-shot="home" data-alt="altHome" src="assets/shots/fr-home.webp" width="640" height="1280" alt="L'accueil de Wirdi365 : la prochaine prière et le wird du jour">
@@ -140,7 +163,25 @@
 </header>
 
 <main>
-  <div class="wrap" style="padding-top:60px">
+  <!-- What sets Wirdi365 apart (Wassim, 29 Dec 2026): first after the hero. Same words as docs/play/listing.md. -->
+  <section class="group" id="groupe">
+    <div class="wrap">
+      <div>
+        <h2 data-t="grpT">Tout le Coran, lu ensemble</h2>
+        <p data-t="grpP">En famille, entre amis ou à la mosquée : chaque membre prend des juz, et la Khatma est complète quand les 30 sont lus.</p>
+        <ul data-t="grpL"><li><b>Invitez</b> par lien ou code QR. Vos proches installent l'application et rejoignent le groupe.</li><li><b>Suivez</b> l'avancée : chacun voit qui a pris quoi et ce qui est lu.</li><li><b>Répartissez</b> d'un geste les juz encore libres entre les membres qui l'acceptent.</li><li><b>Sans e-mail ni numéro de téléphone.</b> Un compte anonyme, créé seulement pour les groupes.</li></ul>
+      </div>
+      <div class="board">
+        <div data-t="grpH"><strong>Khatma de la famille</strong><span>17 juz lus sur 30</span></div>
+        <div class="juz" role="img" data-label="altGroup" aria-label="Exemple : les 30 juz d'une Khatma de groupe, 17 lus, 9 pris, 4 libres"><i class="r">1</i><i class="r">2</i><i class="r">3</i><i class="t">4</i><i class="r">5</i><i class="r">6</i><i class="r">7</i><i class="t">8</i><i class="r">9</i><i class="r">10</i><i class="t">11</i><i class="r">12</i><i class="r">13</i><i class="r">14</i><i class="t">15</i><i class="r">16</i><i class="t">17</i><i class="f">18</i><i class="r">19</i><i class="t">20</i><i class="r">21</i><i class="t">22</i><i class="f">23</i><i class="r">24</i><i class="f">25</i><i class="t">26</i><i class="r">27</i><i class="f">28</i><i class="t">29</i><i class="r">30</i></div>
+        <p class="key" data-t="grpK"><span class="r">Lus 17</span><span class="t">Pris 9</span><span class="f">Libres 4</span></p>
+        <p class="who" data-t="grpW"><span>Maman <b>8 juz</b></span><span>Yassine <b>7 juz</b></span><span>Salma <b>6 juz</b></span><span>Vous <b>5 juz</b></span></p>
+        <p class="note" data-t="grpN">Exemple d'un groupe en cours</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap">
     <section class="part">
       <div>
         <h2 data-t="readT">Le Mushaf, tel qu'il est imprimé</h2>
@@ -153,7 +194,7 @@
       <div>
         <h2 data-t="khT">Votre Khatma, à votre rythme</h2>
         <p data-t="khP">Choisissez une durée, une date de fin ou un nombre de pages par jour. Wirdi365 calcule le plan et vous présente chaque jour les pages à lire.</p>
-        <ul data-t="khL"><li><b>En retard ?</b> Le plan propose de rattraper. <b>En avance ?</b> De finir plus tôt ou d'alléger les jours suivants.</li><li><b>À plusieurs :</b> partagez les 30 juz avec votre famille ou votre mosquée, par lien ou code QR.</li><li><b>Un rappel</b> à l'heure de votre choix.</li></ul>
+        <ul data-t="khL"><li><b>En retard ?</b> Le plan propose de rattraper. <b>En avance ?</b> De finir plus tôt ou d'alléger les jours suivants.</li><li><b>Un rappel</b> à l'heure de votre choix.</li></ul>
       </div>
       <img class="phone" loading="lazy" data-shot="khatmas" data-alt="altKhatmas" src="assets/shots/fr-khatmas.webp" width="640" height="1280" alt="L'onglet Khatmas : une Khatma en cours et les Khatmas de groupe">
     </section>
@@ -222,10 +263,19 @@
   var T = {
     en: {
       title: "Wirdi365: Quran, Khatma and prayer",
-      h1: "Quran, Khatma and prayer, every day",
-      lead: "Wirdi365 helps you read your share of the Quran and pray on time. Free and without ads, it works even offline, on Android phones and tablets.",
+      h1: "Quran, prayer and group Khatma",
+      lead: "Wirdi365 helps you read your share of the Quran, complete a Khatma with the people close to you and pray on time. Free and without ads, on Android phones and tablets.",
       cta: "Install the test version",
       soon: "Coming to Google Play. Until then, the test version installs from this site. This page shows the latest version, betas included.",
+      grpGo: "Group Khatma",
+      grpT: "The whole Quran, read together",
+      grpP: "With your family, friends or mosque: each member takes juz, and the Khatma is complete when all 30 are read.",
+      grpL: "<li><b>Invite</b> by link or QR code. The people close to you install the app and join the group.</li><li><b>Follow</b> the progress: everyone sees who took what and what has been read.</li><li><b>Share out</b> the juz still free, in one step, among the members who accept it.</li><li><b>No email or phone number.</b> An anonymous account, created only for groups.</li>",
+      grpH: "<strong>Family Khatma</strong><span>17 of 30 juz read</span>",
+      grpK: "<span class=\"r\">Read 17</span><span class=\"t\">Taken 9</span><span class=\"f\">Free 4</span>",
+      grpW: "<span>Mum <b>8 juz</b></span><span>Yassine <b>7 juz</b></span><span>Salma <b>6 juz</b></span><span>You <b>5 juz</b></span>",
+      grpN: "Example of a group in progress",
+      altGroup: "Example: the 30 juz of a group Khatma, 17 read, 9 taken, 4 free",
       altHome: "Wirdi365 home screen: the next prayer and today's wird",
       readT: "The Mushaf, just as it is printed",
       readP: "Three riwayas, Qalun, Warsh and Hafs, with the fonts of the King Fahd Complex. The text grows larger without ever scrolling sideways.",
@@ -233,7 +283,7 @@
       altMushaf: "A page of the Mushaf while a recitation plays",
       khT: "Your Khatma, at your pace",
       khP: "Pick a duration, an end date or a number of pages a day. Wirdi365 works out the plan and shows you each day's pages.",
-      khL: "<li><b>Behind?</b> The plan offers to catch up. <b>Ahead?</b> To finish earlier or lighten the days to come.</li><li><b>Together:</b> share the 30 juz with your family or your mosque, by link or QR code.</li><li><b>A reminder</b> at the time you choose.</li>",
+      khL: "<li><b>Behind?</b> The plan offers to catch up. <b>Ahead?</b> To finish earlier or lighten the days to come.</li><li><b>A reminder</b> at the time you choose.</li>",
       altKhatmas: "The Khatmas tab: a Khatma in progress and group Khatmas",
       prT: "Prayer on time, even offline",
       prP: "Times are computed on your phone for more than 34,000 cities, with your country's method, and can be adjusted to the minute.",
@@ -254,10 +304,19 @@
     },
     ar: {
       title: "Wirdi365: القرآن والختمة والصلاة",
-      h1: "القرآن والختمة والصلاة، كل يوم",
-      lead: "يعينك Wirdi365 على قراءة وردك من القرآن وأداء الصلاة في وقتها. مجاني وبلا إعلانات، ويعمل حتى دون اتصال، على هواتف أندرويد وأجهزته اللوحية.",
+      h1: "القرآن والصلاة والختمة الجماعية",
+      lead: "يعينك Wirdi365 على قراءة وردك من القرآن، وإتمام ختمة مع أهلك وأصحابك، وأداء الصلاة في وقتها. مجاني وبلا إعلانات، على هواتف أندرويد وأجهزته اللوحية.",
       cta: "تثبيت النسخة التجريبية",
       soon: "قريبًا على Google Play. وإلى ذلك الحين تُثبَّت النسخة التجريبية من هذا الموقع. وتعرض هذه الصفحة أحدث إصدار، بما في ذلك إصدارات بيتا.",
+      grpGo: "الختمة الجماعية",
+      grpT: "القرآن كله، نقرؤه معًا",
+      grpP: "مع الأسرة أو الأصدقاء أو أهل المسجد: يأخذ كل عضو أجزاء، وتكتمل الختمة حين تُقرأ الأجزاء الثلاثون.",
+      grpL: "<li><b>ادعُ</b> برابط أو رمز QR، فيثبّت أهلك وأصحابك التطبيق وينضمون إلى المجموعة.</li><li><b>تابع</b> التقدّم: يرى الجميع من أخذ ماذا وما قُرئ.</li><li><b>وزّع</b> الأجزاء المتاحة بخطوة واحدة على الأعضاء الذين يقبلون ذلك.</li><li><b>بلا بريد إلكتروني ولا رقم هاتف.</b> حساب مجهول الهوية يُنشأ للمجموعات فقط.</li>",
+      grpH: "<strong>ختمة العائلة</strong><span>قُرئ 17 من 30 جزءًا</span>",
+      grpK: "<span class=\"r\">مقروء 17</span><span class=\"t\">مأخوذ 9</span><span class=\"f\">متاح 4</span>",
+      grpW: "<span>أمي <b>8 أجزاء</b></span><span>ياسين <b>7 أجزاء</b></span><span>سلمى <b>6 أجزاء</b></span><span>أنت <b>5 أجزاء</b></span>",
+      grpN: "مثال لمجموعة جارية",
+      altGroup: "مثال: الأجزاء الثلاثون في ختمة جماعية، 17 مقروءًا و9 مأخوذة و4 متاحة",
       altHome: "الصفحة الرئيسية في Wirdi365: الصلاة القادمة وورد اليوم",
       readT: "المصحف كما هو مطبوع",
       readP: "ثلاث روايات، قالون وورش وحفص، بخطوط مجمع الملك فهد. ويكبر النص دون أي تمرير جانبي.",
@@ -265,7 +324,7 @@
       altMushaf: "صفحة من المصحف أثناء الاستماع إلى تلاوة",
       khT: "ختمتك على قدر طاقتك",
       khP: "اختر مدة أو تاريخ الختم أو عدد الصفحات في اليوم، فيحسب Wirdi365 الخطة ويعرض لك صفحات كل يوم.",
-      khL: "<li><b>تأخرت؟</b> تقترح الخطة الاستدراك. <b>تقدّمت؟</b> تقترح الختم مبكرًا أو تخفيف الأيام القادمة.</li><li><b>مع الجماعة:</b> تقاسم الأجزاء الثلاثين مع أسرتك أو مسجدك، برابط أو رمز QR.</li><li><b>تذكير</b> في الوقت الذي تختاره.</li>",
+      khL: "<li><b>تأخرت؟</b> تقترح الخطة الاستدراك. <b>تقدّمت؟</b> تقترح الختم مبكرًا أو تخفيف الأيام القادمة.</li><li><b>تذكير</b> في الوقت الذي تختاره.</li>",
       altKhatmas: "تبويب الختمات: ختمة جارية والختمات الجماعية",
       prT: "الصلاة في وقتها، حتى دون اتصال",
       prP: "تُحسب المواقيت على هاتفك لأكثر من 34 ألف مدينة، بطريقة بلدك، ويمكن تعديلها بالدقيقة.",
@@ -290,6 +349,8 @@
   var fr = { title: document.title };
   texts.forEach(function (n) { fr[n.dataset.t] = n.innerHTML; });
   shots.forEach(function (n) { fr[n.dataset.alt] = n.alt; });
+  var board = document.querySelector("[data-label]");
+  fr[board.dataset.label] = board.getAttribute("aria-label");
   T.fr = fr;
   function apply(lang) {
     var d = T[lang];
@@ -298,6 +359,7 @@
     document.title = d.title;
     texts.forEach(function (n) { n.innerHTML = d[n.dataset.t]; });
     shots.forEach(function (n) { var s = "assets/shots/" + lang + "-" + n.dataset.shot + ".webp"; if (n.getAttribute("src") !== s) n.src = s; n.alt = d[n.dataset.alt]; });
+    board.setAttribute("aria-label", d[board.dataset.label]);
     langs.forEach(function (n) { n.setAttribute("aria-pressed", String(n.dataset.set === lang)); });
   }
   langs.forEach(function (n) { n.addEventListener("click", function () {
