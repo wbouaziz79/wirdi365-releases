@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Règles des Khatmas de groupe · Wirdi365</title>
+<meta name="description" content="Règles des Khatmas de groupe de Wirdi365. Rules of group Khatmas. قواعد الختمات الجماعية.">
+<meta name="theme-color" content="#073D35">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<style>
+  @font-face { font-family:Manrope; src:url(assets/fonts/manrope.woff2) format("woff2"); font-weight:200 800; font-display:swap; }
+  @font-face { font-family:Plex; src:url(assets/fonts/plex_arabic_regular.woff2) format("woff2"); font-weight:400; font-display:swap; }
+  @font-face { font-family:Plex; src:url(assets/fonts/plex_arabic_bold.woff2) format("woff2"); font-weight:700; font-display:swap; }
+  /* The app's own tokens (core/designsystem). Gold is for the dark ground only. */
+  :root { --emerald:#073D35; --jade:#08786B; --gold:#D9BE86; --ivory:#F7F4EC; --ink:#111E1B; --soft:#4A5B56; --line:#DDD6C5; color-scheme:light; }
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { margin:0; background:var(--ivory); color:var(--ink); font:17px/1.65 Manrope, system-ui, sans-serif; }
+  html[lang="ar"] body { font-family:Plex, Tahoma, sans-serif; font-size:18px; line-height:1.8; }
+  .wrap { max-width:1080px; margin:0 auto; padding:0 24px; }
+  h1, h2, h3, p, ul, dl, dd { margin:0; padding:0; }
+  h1, h2 { text-wrap:balance; letter-spacing:-.02em; font-weight:800; }
+  html[lang="ar"] :is(h1, h2, h3) { letter-spacing:0; font-weight:700; }
+  a { color:var(--jade); text-underline-offset:3px; }
+  :focus-visible { outline:3px solid var(--jade); outline-offset:3px; border-radius:6px; }
+  .dark :focus-visible { outline-color:var(--gold); }
+  .dark { background-color:var(--emerald); color:var(--ivory); }
+
+  .bar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px 20px; padding:20px 0; }
+  .brand { display:flex; align-items:center; gap:12px; direction:ltr; font:800 24px/1 Manrope, sans-serif; letter-spacing:-.02em; }
+  .brand img { width:44px; height:44px; border-radius:11px; box-shadow:0 0 0 1px rgba(217,190,134,.35); }
+  .brand b { color:var(--gold); }
+  .langs { display:flex; gap:4px; }
+  .langs button { min-height:48px; padding:0 13px; border:0; border-bottom:2px solid transparent; background:none; color:#C9D6D0; font:600 15px Manrope, system-ui, sans-serif; cursor:pointer; }
+  .langs button[lang="ar"] { font-family:system-ui, Tahoma, sans-serif; }
+  .langs button[aria-pressed="true"] { color:var(--gold); border-color:var(--gold); }
+  html[lang="ar"] h2 { line-height:1.45; }
+  footer { padding:28px 0; font-size:.9em; }
+  footer .wrap { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:4px 28px; }
+  footer nav { display:flex; flex-wrap:wrap; gap:0 24px; }
+  footer a { color:var(--ivory); display:inline-flex; align-items:center; min-height:48px; }
+
+  .hero { padding-bottom:64px; background-image:radial-gradient(900px 520px at 80% 110%, #0c5146 0%, transparent 72%); }
+  .brand { color:inherit; text-decoration:none; }
+  h1 { font-size:clamp(38px, 5.4vw, 58px); line-height:1.12; }
+  html[lang="ar"] h1 { line-height:1.35; }
+  .lead { margin-top:18px; font-size:1.12em; max-width:33em; color:#E4E9E2; }
+
+  .hero { padding-bottom:48px; }
+  main section { padding:40px 0 0; }
+  main section:last-child { padding-bottom:72px; }
+  h2 { font-size:clamp(26px, 3.2vw, 34px); line-height:1.2; color:var(--emerald); }
+  h3 { font-size:1.08em; color:var(--emerald); }
+  main p, main li { color:var(--soft); }
+  main p { margin-top:8px; max-width:40em; }
+  main b { color:var(--ink); }
+  @media (max-width:800px) { main section { padding-top:40px; } }
+  @media (max-width:480px) { .wrap { padding:0 20px; } .langs { margin-inline-start:-13px; } }
+</style>
+</head>
+<body>
+<header class="hero dark">
+  <div class="wrap">
+    <div class="bar">
+      <a class="brand" href="./"><img src="assets/logo.svg" alt="" width="44" height="44"><span>wirdi<b>365</b></span></a>
+      <div class="langs" role="group" aria-label="Langue / Language / اللغة">
+        <button type="button" data-set="fr" lang="fr">Français</button>
+        <button type="button" data-set="en" lang="en">English</button>
+        <button type="button" data-set="ar" lang="ar">العربية</button>
+      </div>
+    </div>
+    <h1 data-t="title2" style="padding-top:28px">Règles des Khatmas de groupe</h1>
+    <p class="lead" data-t="intro">Un groupe sert à lire le Coran ensemble. Ses membres voient le nom que chacun choisit et le nom du groupe : ces règles valent pour ces noms.</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <section>
+    <h2 data-t="r1">Des noms respectueux</h2>
+    <p data-t="t1">Pas d'insulte, de haine, de menace, de harcèlement, de contenu sexuel ou violent, ni de moquerie envers une personne, une origine ou une religion.</p>
+  </section>
+  <section>
+    <h2 data-t="r2">Votre propre nom</h2>
+    <p data-t="t2">Votre prénom ou un pseudonyme suffit. Ne vous faites pas passer pour quelqu'un d'autre et n'écrivez les coordonnées de personne.</p>
+  </section>
+  <section>
+    <h2 data-t="r3">Rien d'autre que la lecture</h2>
+    <p data-t="t3">Pas de publicité, d'arnaque, ni de contenu interdit par la loi.</p>
+  </section>
+  <section>
+    <h2 data-t="r4">Signaler ou masquer</h2>
+    <p data-t="t4">Dans l'onglet Membres du groupe, le menu à côté d'un nom permet de le signaler ou de le masquer sur votre téléphone. Le nom du groupe se signale en bas de cet onglet. La personne qui gère le groupe peut aussi retirer un membre.</p>
+  </section>
+  <section>
+    <h2 data-t="r5">Ce que nous faisons</h2>
+    <p data-t="t5">Nous examinons les signalements. Un nom contraire à ces règles peut être remplacé, son auteur retiré du groupe et son compte de groupe supprimé.</p>
+  </section>
+  <section>
+    <h2 data-t="r6">Nous écrire</h2>
+    <p data-t="t6">Pour toute question ou pour contester une décision : <a href="mailto:wirdi365@googlegroups.com">wirdi365@googlegroups.com</a>.</p>
+    <p data-t="updated">En vigueur depuis le 29 décembre 2026. À accepter une fois dans l'application, avant de créer ou de rejoindre un groupe.</p>
+  </section>
+</main>
+
+<footer class="dark">
+  <div class="wrap">
+    <span data-t="by">Wirdi365, développé par Wassim Bouaziz</span>
+    <nav aria-label="Wirdi365">
+      <a href="./" data-t="home">Présentation</a>
+      <a href="privacy.html" data-t="priv">Confidentialité</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var T = {
+    en: {
+      title2: "Rules of group Khatmas",
+      updated: "In force since 29 December 2026. Accepted once in the app, before creating or joining a group.",
+      intro: "A group is for reading the Quran together. Its members see the name each one chooses and the group's name: these rules are about those names.",
+      r1: "Respectful names",
+      t1: "No insults, hate, threats, harassment, sexual or violent content, and no mockery of a person, an origin or a religion.",
+      r2: "Your own name",
+      t2: "Your first name or a nickname is enough. Do not pretend to be someone else, and do not write anyone's contact details.",
+      r3: "Nothing but reading",
+      t3: "No advertising, no scams, nothing the law forbids.",
+      r4: "Report or hide",
+      t4: "In the group's Members tab, the menu beside a name lets you report it or hide it on your phone. The group's name is reported at the bottom of that tab. The person who manages the group can also remove a member.",
+      r5: "What we do",
+      t5: "We review reports. A name that breaks these rules can be replaced, its author removed from the group and their group account deleted.",
+      r6: "Write to us",
+      t6: "For any question, or to contest a decision: <a href=\"mailto:wirdi365@googlegroups.com\">wirdi365@googlegroups.com</a>.",
+      by: "Wirdi365, developed by Wassim Bouaziz",
+      home: "About the app",
+      priv: "Privacy",
+      title: "Rules of group Khatmas · Wirdi365"
+    },
+    ar: {
+      title2: "قواعد الختمات الجماعية",
+      updated: "سارية منذ 29 ديسمبر 2026. يوافَق عليها مرة واحدة في التطبيق قبل إنشاء مجموعة أو الانضمام إليها.",
+      intro: "المجموعة لقراءة القرآن معًا. يرى أعضاؤها الاسم الذي يختاره كل واحد واسم المجموعة، وهذه القواعد تخص هذه الأسماء.",
+      r1: "أسماء محترمة",
+      t1: "لا إساءة ولا كراهية ولا تهديد ولا مضايقة ولا محتوى جنسيًا أو عنيفًا، ولا سخرية من شخص أو أصل أو دين.",
+      r2: "اسمك أنت",
+      t2: "يكفي اسمك الأول أو لقب تختاره. لا تنتحل شخصية غيرك ولا تكتب بيانات الاتصال بأي شخص.",
+      r3: "للقراءة فقط",
+      t3: "لا إعلانات ولا احتيال ولا ما يمنعه القانون.",
+      r4: "الإبلاغ أو الإخفاء",
+      t4: "في تبويب الأعضاء داخل المجموعة، تتيح لك القائمة بجانب الاسم الإبلاغ عنه أو إخفاءه على هاتفك. ويمكن الإبلاغ عن اسم المجموعة في أسفل هذا التبويب. كما يمكن لمسؤول المجموعة إزالة أحد الأعضاء.",
+      r5: "ما الذي نفعله",
+      t5: "نراجع البلاغات. والاسم المخالف لهذه القواعد قد يُستبدل، وقد يُزال صاحبه من المجموعة ويُحذف حسابه الجماعي.",
+      r6: "للتواصل معنا",
+      t6: "لأي سؤال أو للاعتراض على قرار: <a href=\"mailto:wirdi365@googlegroups.com\">wirdi365@googlegroups.com</a>.",
+      by: "Wirdi365، تطوير وسيم بوعزيز",
+      home: "تعريف بالتطبيق",
+      priv: "الخصوصية",
+      title: "قواعد الختمات الجماعية · Wirdi365"
+    }
+  };
+  var texts = document.querySelectorAll("[data-t]"), langs = document.querySelectorAll("[data-set]"), fr = { title: document.title };
+  texts.forEach(function (n) { fr[n.dataset.t] = n.innerHTML; });
+  T.fr = fr;
+  function apply(l) {
+    document.documentElement.lang = l;
+    document.documentElement.dir = l === "ar" ? "rtl" : "ltr";
+    document.title = T[l].title;
+    texts.forEach(function (n) { n.innerHTML = T[l][n.dataset.t]; });
+    langs.forEach(function (n) { n.setAttribute("aria-pressed", String(n.dataset.set === l)); });
+  }
+  langs.forEach(function (n) { n.addEventListener("click", function () {
+    apply(n.dataset.set);
+    try { localStorage.setItem("wirdi-lang", n.dataset.set); } catch (e) {}
+  }); });
+  var asked = (location.search.match(/[?&]lang=(fr|en|ar)\b/) || [])[1], saved = null, nav = (navigator.language || "fr").slice(0, 2);
+  try { saved = localStorage.getItem("wirdi-lang"); } catch (e) {}
+  apply(asked || (T[saved] ? saved : T[nav] ? nav : "fr"));
+})();
+</script>
+</body>
+</html>
