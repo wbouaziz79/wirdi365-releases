@@ -1,0 +1,59 @@
+name: Group reports
+
+# Once a day: was a name reported in a group Khatma? The free group server sends no email, so this
+# run FAILS when there is a new report and GitHub emails the person who follows this repository.
+# The job that failed says which case it is:
+#   « New report to read »  -> open the Neon console (docs/moderation.md, private repository);
+#   « Read the database »   -> the check itself did not work; the next run covers the same time.
+# Public logs: never a name, a reason or a number of reports (see .github/ci/reports.sh).
+# GitHub turns scheduled runs off after 60 days without activity here (each beta counts as activity).
+on:
+  schedule:
+    - cron: "23 6 * * *" # every day 06:23 UTC, 07:23 in Tunis
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read # to find the last check that read the database
+
+concurrency:
+  group: group-reports
+  cancel-in-progress: false
+
+jobs:
+  read:
+    name: Read the database
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      new: ${{ steps.check.outputs.new }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: .github/ci, persist-credentials: false }
+      - name: Find the last check
+        id: last
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          since=
+          for run in $(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/reports.yml/runs?status=completed&branch=main&per_page=30" --jq '.workflow_runs[].id'); do
+            since=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/jobs" --jq '[.jobs[] | select(.name == "Read the database" and .conclusion == "success") | .started_at][0] // ""')
+            [ -z "$since" ] || break
+          done
+          echo "since=$since" >> "$GITHUB_OUTPUT"
+      - name: Look for new reports
+        id: check
+        env:
+          DATABASE_URL: ${{ secrets.WIRDI_DATABASE_URL_DIRECT }}
+          SINCE: ${{ steps.last.outputs.since }}
+        run: bash .github/ci/reports.sh
+
+  new-report:
+    name: New report to read
+    needs: read
+    if: needs.read.outputs.new == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - run: |
+          echo "::error::A name was reported in a group Khatma since the last check. Read it in the Neon console (docs/moderation.md)."
+          exit 1
