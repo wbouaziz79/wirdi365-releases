@@ -394,8 +394,17 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          - { script: smoke, report: smoke, api: 33 }
+          - { script: features, report: smoke-features, api: 33 }
+          - { script: play, report: smoke-play }
+          - { script: daily, report: smoke-daily, api: 33 }
+          - { script: verses, report: smoke-verses, api: 33 }
+          - { script: quiz, report: smoke-quiz, api: 33 }
+          - { script: hajj, report: smoke-hajj, api: 33 }
+          - { script: hifz, report: smoke-hifz, api: 33 }
           - { script: mosque, report: smoke-mosque, api: 33 }
           # The coloured tajwid also on the oldest Android supported and on a newer one (ADR 0024).
+          - { script: tajwid, report: smoke-tajwid, api: 33 }
     needs: [plan, rules]
     if: needs.plan.outputs.smoke == 'true'
     runs-on: ubuntu-latest
