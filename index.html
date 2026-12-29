@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Wirdi365 : Coran, Khatma et prière</title>
 <meta name="description" content="Lire le Coran, partager une Khatma en groupe et prier à l'heure, sur Android. Gratuit, sans publicité. Quran, group Khatma and prayer times for Android. القرآن والختمة الجماعية ومواقيت الصلاة على أندرويد.">
-<meta name="wirdi:version" content="0.21.1">
+<meta name="wirdi:version" content="0.21.2">
 <meta name="theme-color" content="#073D35">
 <link rel="canonical" href="https://wbouaziz79.github.io/wirdi365-releases/">
 <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
@@ -211,8 +211,8 @@
   <!-- Rewritten at every version, in the three languages (tools/site/check_site.py). -->
   <section class="news" id="news">
     <div class="wrap">
-      <h2 data-t="newT">Nouveau dans la version 0.21.1</h2>
-      <ul data-t="newL"><li><b>Correction</b>Régler une mosquée ne ferme plus l'application sur les téléphones antérieurs à Android 14.</li><li><b>Mon Hifz</b>Indiquez ce que vous savez déjà par cœur : l'application propose chaque jour quelques pages à réviser, montre votre carte et compare les versets qui se ressemblent.</li><li><b>Le tajwid en couleurs</b>Les règles colorées dans le Mushaf quand vous les activez, en Qalun, Warsh et Hafs. Un appui long sur un mot les explique.</li><li><b>Ma mosquée</b>Les heures d'iqama que vous notez ou recevez d'un proche, une alerte au moment de partir, et le partage par lien ou code QR.</li></ul>
+      <h2 data-t="newT">Nouveau dans la version 0.21.2</h2>
+      <ul data-t="newL"><li><b>Groupes plus sûrs</b>Des règles à accepter une fois, le signalement d'un nom et la possibilité de masquer un membre sur votre téléphone.</li><li><b>Mon Hifz</b>Indiquez ce que vous savez déjà par cœur : l'application propose chaque jour quelques pages à réviser, montre votre carte et compare les versets qui se ressemblent.</li><li><b>Le tajwid en couleurs</b>Les règles colorées dans le Mushaf quand vous les activez, en Qalun, Warsh et Hafs. Un appui long sur un mot les explique.</li><li><b>Ma mosquée</b>Les heures d'iqama que vous notez ou recevez d'un proche, une alerte au moment de partir, et le partage par lien ou code QR.</li></ul>
     </div>
   </section>
 
@@ -252,6 +252,7 @@
     <span data-t="by">Wirdi365, développé par Wassim Bouaziz</span>
     <nav aria-label="Wirdi365">
       <a href="privacy.html" data-t="priv">Confidentialité</a>
+      <a href="rules.html" data-t="rules">Règles des groupes</a>
       <a href="https://wirdi365-groups.onrender.com/delete-account" data-t="del">Supprimer un compte de groupe</a>
       <a href="testers.html" data-t="test">Version de test</a>
     </nav>
@@ -289,8 +290,8 @@
       prP: "Times are computed on your phone for more than 34,000 cities, with your country's method, and can be adjusted to the minute.",
       prL: "<li><b>An alert for each prayer:</b> notification, sound or adhan.</li><li><b>Widgets</b> with the time left before the next prayer.</li><li><b>The Qibla</b> and the Hijri date.</li>",
       altPrayer: "The Worship tab: the next prayer and today's times",
-      newT: "New in version 0.21.1",
-      newL: "<li><b>Fixed</b>Setting a mosque no longer closes the app on phones older than Android 14.</li><li><b>My Hifz</b>Say what you already know by heart: each day the app offers a few pages to review, shows your map and compares the verses that resemble one another.</li><li><b>Tajwid in colour</b>The rules coloured in the Mushaf when you turn them on, in Qalun, Warsh and Hafs. A long press on a word explains them.</li><li><b>My mosque</b>The iqama times you enter or receive from someone you know, an alert when it is time to leave, and sharing by link or QR code.</li>",
+      newT: "New in version 0.21.2",
+      newL: "<li><b>Safer groups</b>Rules to accept once, a way to report a name, and the choice to hide a member on your phone.</li><li><b>My Hifz</b>Say what you already know by heart: each day the app offers a few pages to review, shows your map and compares the verses that resemble one another.</li><li><b>Tajwid in colour</b>The rules coloured in the Mushaf when you turn them on, in Qalun, Warsh and Hafs. A long press on a word explains them.</li><li><b>My mosque</b>The iqama times you enter or receive from someone you know, an alert when it is time to leave, and sharing by link or QR code.</li>",
       alsoT: "And also",
       alsoL: "<div><dt>Athkar</dt><dd>Morning, evening, after prayer, sleep, waking and the mosque.</dd></div><div><dt>Tasbih</dt><dd>A simple counter, always at hand.</dd></div><div><dt>Zakat</dt><dd>Gold, silver, savings and trade goods.</dd></div><div><dt>Learning by heart</dt><dd>Passages to review, spaced out once you know them.</dd></div><div><dt>Voluntary fasts</dt><dd>A reminder the evening before, for the days you choose.</dd></div><div><dt>Quizzes</dt><dd>The suras and the verse that follows, ten at a time.</dd></div><div><dt>Hajj and Umrah</dt><dd>Every rite in order, with the pilgrim's invocations.</dd></div><div><dt>Backup</dt><dd>Your data in a file you keep where you like.</dd></div>",
       vowT: "Our commitments",
@@ -300,7 +301,7 @@
       srcL: "<div><dt>Quran text</dt><dd>King Fahd Glorious Quran Printing Complex, Madinah: Qalun and Warsh from Nafi, Hafs from Asim.</dd></div><div><dt>Tafsir</dt><dd>Al-Mukhtasar, <a href=\"https://tafsir.net\">Tafsir Center for Quranic Studies</a>. French text: <a href=\"https://quranenc.com\">QuranEnc</a>.</dd></div><div><dt>Translation of the meanings</dt><dd>English: Rowwad Translation Center. French: Rachid Maach. Published by <a href=\"https://quranenc.com\">QuranEnc</a>.</dd></div><div><dt>Recitations</dt><dd><a href=\"https://mp3quran.net\">mp3quran.net</a>, with the reciter's name on screen.</dd></div><div><dt>Athkar</dt><dd>Hisn al-Muslim, by Saʿid al-Qahtani.</dd></div><div><dt>Adhan</dt><dd>Recordings from <a href=\"https://audio.islamweb.net\">islamweb.net</a>.</dd></div><div><dt>Sura maps</dt><dd>Titles written for Wirdi365, awaiting review by a qualified person.</dd></div><div><dt>Tajwid rules</dt><dd>Found in the text of each edition. Their explanations await review by a qualified person.</dd></div>",
       ctT: "Write to us",
       ctP: "A question, an idea, a problem? A mistake in the Quran text comes before everything else: tell us the riwaya, the page and the verse.",
-      by: "Wirdi365, developed by Wassim Bouaziz", priv: "Privacy", del: "Delete a group account", test: "Test version"
+      by: "Wirdi365, developed by Wassim Bouaziz", priv: "Privacy", rules: "Group rules", del: "Delete a group account", test: "Test version"
     },
     ar: {
       title: "Wirdi365: القرآن والختمة والصلاة",
@@ -330,8 +331,8 @@
       prP: "تُحسب المواقيت على هاتفك لأكثر من 34 ألف مدينة، بطريقة بلدك، ويمكن تعديلها بالدقيقة.",
       prL: "<li><b>تنبيه لكل صلاة:</b> إشعار أو صوت أو أذان.</li><li><b>أدوات للشاشة الرئيسية</b> تعرض الوقت المتبقي للصلاة القادمة.</li><li><b>القبلة</b> والتاريخ الهجري.</li>",
       altPrayer: "تبويب العبادات: الصلاة القادمة ومواقيت اليوم",
-      newT: "الجديد في الإصدار 0.21.1",
-      newL: "<li><b>إصلاح</b>لم يعد ضبط المسجد يُغلق التطبيق على الهواتف الأقدم من Android 14.</li><li><b>حفظي</b>حدّد ما تحفظه من القرآن: يقترح التطبيق كل يوم صفحات قليلة للمراجعة، ويعرض خريطة حفظك، ويقارن بين الآيات المتشابهة.</li><li><b>التجويد بالألوان</b>أحكام التجويد ملوّنة في المصحف عند تفعيلها، برواية قالون وورش وحفص. ضغطة مطوّلة على الكلمة تشرحها.</li><li><b>مسجدي</b>أوقات الإقامة التي تُدخلها أو تصلك ممن تعرف، وتنبيه عند وقت الخروج، ومشاركة برابط أو رمز QR.</li>",
+      newT: "الجديد في الإصدار 0.21.2",
+      newL: "<li><b>مجموعات أكثر أمانًا</b>قواعد يوافَق عليها مرة واحدة، والإبلاغ عن اسم، وإمكان إخفاء عضو على هاتفك.</li><li><b>حفظي</b>حدّد ما تحفظه من القرآن: يقترح التطبيق كل يوم صفحات قليلة للمراجعة، ويعرض خريطة حفظك، ويقارن بين الآيات المتشابهة.</li><li><b>التجويد بالألوان</b>أحكام التجويد ملوّنة في المصحف عند تفعيلها، برواية قالون وورش وحفص. ضغطة مطوّلة على الكلمة تشرحها.</li><li><b>مسجدي</b>أوقات الإقامة التي تُدخلها أو تصلك ممن تعرف، وتنبيه عند وقت الخروج، ومشاركة برابط أو رمز QR.</li>",
       alsoT: "وأيضًا",
       alsoL: "<div><dt>الأذكار</dt><dd>الصباح والمساء وبعد الصلاة والنوم والاستيقاظ والمسجد.</dd></div><div><dt>المسبحة</dt><dd>عدّاد بسيط في متناول يدك.</dd></div><div><dt>الزكاة</dt><dd>الذهب والفضة والمدّخرات وعروض التجارة.</dd></div><div><dt>الحفظ</dt><dd>مقاطع للمراجعة تتباعد كلما أتقنتها.</dd></div><div><dt>صيام التطوع</dt><dd>تذكير في الليلة السابقة للأيام التي تختارها.</dd></div><div><dt>الاختبارات</dt><dd>السور وتتمة الآيات، عشرة أسئلة في كل مرة.</dd></div><div><dt>الحج والعمرة</dt><dd>المناسك بالترتيب مع أدعية الحاج والمعتمر.</dd></div><div><dt>النسخ الاحتياطي</dt><dd>بياناتك في ملف تحفظه حيث تشاء.</dd></div>",
       vowT: "التزاماتنا",
@@ -341,7 +342,7 @@
       srcL: "<div><dt>نص القرآن</dt><dd>مجمع الملك فهد لطباعة المصحف الشريف بالمدينة المنورة: قالون وورش عن نافع، وحفص عن عاصم.</dd></div><div><dt>التفسير</dt><dd>المختصر في تفسير القرآن الكريم، <a href=\"https://tafsir.net\">مركز تفسير للدراسات القرآنية</a>. والنص الفرنسي من <a href=\"https://quranenc.com\">QuranEnc</a>.</dd></div><div><dt>ترجمة المعاني</dt><dd>الفرنسية لرشيد معاش، والإنجليزية لمركز رواد الترجمة، من موقع <a href=\"https://quranenc.com\">QuranEnc</a>.</dd></div><div><dt>التلاوات</dt><dd><a href=\"https://mp3quran.net\">mp3quran.net</a>، مع ذكر اسم القارئ على الشاشة.</dd></div><div><dt>الأذكار</dt><dd>حصن المسلم لسعيد بن وهف القحطاني.</dd></div><div><dt>الأذان</dt><dd>تسجيلات من <a href=\"https://audio.islamweb.net\">إسلام ويب</a>.</dd></div><div><dt>خرائط السور</dt><dd>عناوين كُتبت لتطبيق Wirdi365، وتنتظر مراجعة شخص مؤهَّل.</dd></div><div><dt>أحكام التجويد</dt><dd>مستخرجة من نص كل مصحف. وشروحها تنتظر مراجعة شخص مؤهَّل.</dd></div>",
       ctT: "راسلنا",
       ctP: "سؤال أو فكرة أو مشكلة؟ الخطأ في نص القرآن مقدَّم على كل شيء: اذكر الرواية والصفحة والآية.",
-      by: "Wirdi365، تطوير وسيم بوعزيز", priv: "الخصوصية", del: "حذف حساب المجموعات", test: "النسخة التجريبية"
+      by: "Wirdi365، تطوير وسيم بوعزيز", priv: "الخصوصية", rules: "قواعد المجموعات", del: "حذف حساب المجموعات", test: "النسخة التجريبية"
     }
   };
   // French is the page itself; the other languages replace it. Same choice as the other pages (wirdi-lang).
