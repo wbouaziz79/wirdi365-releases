@@ -405,6 +405,8 @@ jobs:
           - { script: hifz, report: smoke-hifz }
           - { script: mosque, report: smoke-mosque, api: 33 }
           - { script: groups, report: smoke-groups }
+          # The language chosen in the app, installed from the bundle as Google Play does.
+          - { script: language, report: smoke-language }
           - { script: upgrade, report: smoke-upgrade }
           # The coloured tajwid also on the oldest Android supported and on a newer one (ADR 0024).
           - { script: tajwid, report: smoke-tajwid }
@@ -454,6 +456,17 @@ jobs:
               ./gradlew :app:mobile:assembleDebug && cp app/mobile/build/outputs/apk/debug/mobile-debug.apk /tmp/old.apk
           }
           quiet "Build the version published before" build_old
+      # language.py installs from the bundle with bundletool; skipped for code that does not have it.
+      - name: Build the debug bundle
+        if: matrix.script == 'language'
+        run: |
+          [ -f tools/smoke/language.py ] || exit 0
+          tool() {
+            curl -fsSL -o /tmp/bundletool.jar https://github.com/google/bundletool/releases/download/1.18.1/bundletool-all-1.18.1.jar &&
+              echo "675786493983787ffa11550bdb7c0715679a44e1643f3ff980a529e9c822595c  /tmp/bundletool.jar" | sha256sum -c -
+          }
+          quiet "Get bundletool" tool
+          quiet "Build the debug bundle" ./gradlew :app:mobile:bundleDebug
       - name: Free disk space for the emulator image
         working-directory: .
         run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android/sdk/ndk /opt/ghc /usr/local/share/boost /opt/hostedtoolcache/CodeQL
